@@ -1,0 +1,15 @@
+# Exact versions the published results were produced with. One command:
+#   pip install -r requirements.txt
+# installs these, the spaCy German model and this package (editable).
+ctranslate2==4.9.3
+numpy==2.5.5
+requests==2.34.2
+ruff==0.17.7
+sacrebleu==2.6.0
+sentence-transformers==6.3.0
+sentencepiece==0.2.3
+spacy==3.8.21
+torch==2.15.0
+transformers==5.27.1
+de-core-news-lg @ https://github.com/explosion/spacy-models/releases/download/de_core_news_lg-3.8.0/de_core_news_lg-3.8.0-py3-none-any.whl
+-e .

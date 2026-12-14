@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "Vocab98: text simplification to 98% of a reader's vocabulary"
+abstract: >-
+  A statistics-first pipeline that rewrites German text so that one reader
+  knows 98% of its words, keeping the meaning: counting rules, a learning
+  budget, thesaurus and compound swaps with corpus and dictionary checks,
+  round-trip paraphrasing behind deterministic gates, and optional language
+  models whose proposals pass the same gates.
+authors:
+  - family-names: Bragge
+    given-names: Joshua
+repository-code: "https://github.com/joshuabragge/vocab98-text-simplifier"
+url: "https://lichtung.xyz"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-13"
+keywords:
+  - text simplification
+  - comprehensible input
+  - lexical coverage
+  - language learning
+  - German

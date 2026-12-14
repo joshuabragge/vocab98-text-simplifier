@@ -1,0 +1,573 @@
+{
+ "run": {
+  "id": "2026-12-14-015725-3a12882",
+  "date": "2026-12-14T01:57:25",
+  "suite": "standard",
+  "note": "quantity-adjectives",
+  "git": {
+   "commit": "3a12882",
+   "dirty": false
+  },
+  "seconds": 713
+ },
+ "environment": {
+  "hardware": {
+   "machine": "arm64",
+   "cpu": "Apple M2 Pro",
+   "cores": "10",
+   "memory_gb": 16,
+   "model_name": "Mac mini",
+   "model_identifier": "Mac14,12"
+  },
+  "os": "Darwin 26.6.2",
+  "python": "3.12.6",
+  "packages": {
+   "spacy": "3.8.21",
+   "de-core-news-lg": "3.8.0",
+   "torch": "2.15.0",
+   "transformers": "5.27.1",
+   "ctranslate2": "4.9.3",
+   "sentence-transformers": "6.3.0",
+   "numpy": "2.5.5"
+  },
+  "languagetool": "languagetool 6.8",
+  "data": {
+   "frequency_pack": "5bad39dd5feea88e",
+   "morphology": "a2b2e7235b2e8459",
+   "ngram_model": "acb519ce9d05142e",
+   "general_zipf": "fef3fbe51b4cc4ab",
+   "texts": "fdb23ed0e1d4d8a3",
+   "paraphraser_fp32": "8f6496adfc930cbf"
+  }
+ },
+ "params": {
+  "target": 0.98,
+  "floor": 0.88,
+  "count_function_words": true,
+  "protect": true,
+  "protect_mode": "value",
+  "protect_min_value": 4.0,
+  "protect_min_zipf": 4.0,
+  "protect_min_repeats": 3,
+  "edit_order": "value",
+  "value_w_freq": 1.0,
+  "value_w_repeat": 0.5,
+  "value_repeat_cap": 4,
+  "value_in_progress": 1.0,
+  "value_rare_penalty": 2.0,
+  "gloss_first_n": 2,
+  "substitute": true,
+  "delete": true,
+  "keep_meaning_adverbs": true,
+  "max_candidates": 10,
+  "learning_swaps": false,
+  "llm_candidates": false,
+  "agreement_check": false,
+  "frequency_swaps": false,
+  "frequency_min_gain": 0.5,
+  "frequency_min_zipf": 4.0,
+  "allow_partial": true,
+  "w_vec": 2.0,
+  "chrf_min": 55.0,
+  "cos_min": 0.85,
+  "chrf_min_delete": 45.0,
+  "cos_min_delete": 0.8,
+  "span_cos_min": 0.5,
+  "compound_heads": true,
+  "hypernyms": false,
+  "hypernym_depth": 2,
+  "hypernym_span_min": 0.35,
+  "head_max_dropped_words": 2,
+  "checks": true,
+  "para_cos_flag": 0.9,
+  "max_changed_share": 0.15,
+  "quote_max_tokens": 6,
+  "dict_check": true,
+  "dict_match": "exact",
+  "dict_sim_min": 0.6,
+  "collocation_check": true,
+  "ngram_check": true,
+  "ngram_min_delta": -1.0,
+  "collocation_min_orig": 2,
+  "candidate_policy": "best-first",
+  "exclude_terms": true,
+  "term_max_zipf": 3.0,
+  "term_pos": [
+   "NOUN",
+   "ADJ",
+   "ADV"
+  ],
+  "exclude_acronyms": true,
+  "terms_need_known_head": true,
+  "cognates_known": true,
+  "cognate_match": "normalised",
+  "cognate_min_ratio": 0.8,
+  "cognate_min_len": 3,
+  "cognate_context": true,
+  "word_families_known": true,
+  "floor_needs_general": true,
+  "known_zipf_floor": 5.0,
+  "gloss_once_nouns": true,
+  "compress": false,
+  "compress_keep": 0.7,
+  "compress_beta": 1.0,
+  "compress_position_bonus": 1.0,
+  "compress_mmr": 0.5,
+  "compress_cost_r": 0.5,
+  "drop_parentheticals": true
+ },
+ "results": {
+  "counting": {
+   "A2": {
+    "fiction-kafka": {
+     "core": 0.8387,
+     "full": 0.7623,
+     "counted": 812
+    },
+    "fiction-rumpelstilzchen": {
+     "core": 0.8989,
+     "full": 0.8005,
+     "counted": 831
+    },
+    "wiki-berliner_mauer": {
+     "core": 0.8733,
+     "full": 0.7569,
+     "counted": 663
+    },
+    "wiki-deutsche_bahn": {
+     "core": 0.8469,
+     "full": 0.7274,
+     "counted": 588
+    },
+    "wiki-energiewende_in_deutschland": {
+     "core": 0.8225,
+     "full": 0.703,
+     "counted": 783
+    },
+    "wiki-westliche_honigbiene": {
+     "core": 0.8515,
+     "full": 0.6905,
+     "counted": 687
+    }
+   },
+   "B1": {
+    "fiction-kafka": {
+     "core": 0.8691,
+     "full": 0.8021,
+     "counted": 810
+    },
+    "fiction-rumpelstilzchen": {
+     "core": 0.9061,
+     "full": 0.8285,
+     "counted": 831
+    },
+    "wiki-berliner_mauer": {
+     "core": 0.9193,
+     "full": 0.8148,
+     "counted": 657
+    },
+    "wiki-deutsche_bahn": {
+     "core": 0.8664,
+     "full": 0.7603,
+     "counted": 584
+    },
+    "wiki-energiewende_in_deutschland": {
+     "core": 0.8792,
+     "full": 0.7649,
+     "counted": 778
+    },
+    "wiki-westliche_honigbiene": {
+     "core": 0.9063,
+     "full": 0.7414,
+     "counted": 683
+    }
+   },
+   "B2": {
+    "fiction-kafka": {
+     "core": 0.9098,
+     "full": 0.8443,
+     "counted": 809
+    },
+    "fiction-rumpelstilzchen": {
+     "core": 0.9242,
+     "full": 0.8471,
+     "counted": 831
+    },
+    "wiki-berliner_mauer": {
+     "core": 0.9418,
+     "full": 0.8509,
+     "counted": 653
+    },
+    "wiki-deutsche_bahn": {
+     "core": 0.9017,
+     "full": 0.8046,
+     "counted": 580
+    },
+    "wiki-energiewende_in_deutschland": {
+     "core": 0.9163,
+     "full": 0.8255,
+     "counted": 777
+    },
+    "wiki-westliche_honigbiene": {
+     "core": 0.9221,
+     "full": 0.7689,
+     "counted": 680
+    }
+   },
+   "maintainer": {
+    "fiction-kafka": {
+     "core": 0.863,
+     "full": 0.7974,
+     "counted": 810
+    },
+    "fiction-rumpelstilzchen": {
+     "core": 0.9712,
+     "full": 0.9522,
+     "counted": 833
+    },
+    "wiki-berliner_mauer": {
+     "core": 0.8459,
+     "full": 0.7019,
+     "counted": 662
+    },
+    "wiki-deutsche_bahn": {
+     "core": 0.8128,
+     "full": 0.6355,
+     "counted": 593
+    },
+    "wiki-energiewende_in_deutschland": {
+     "core": 0.7895,
+     "full": 0.6423,
+     "counted": 784
+    },
+    "wiki-westliche_honigbiene": {
+     "core": 0.8433,
+     "full": 0.6575,
+     "counted": 689
+    }
+   }
+  },
+  "statistics": {
+   "seconds": 429,
+   "B1": {
+    "fiction-kafka": {
+     "coverage_before": 0.8691,
+     "coverage_after": 0.886,
+     "coverage_full_before": 0.8021,
+     "coverage_full_after": 0.8171,
+     "glosses_needed_gloss_only": 81,
+     "glosses_needed_after": 71,
+     "learning_glosses": 11,
+     "protected_tokens": 16,
+     "tokens_counted": 810,
+     "tokens_after": 798,
+     "changed_share": 0.0185,
+     "value_left_unknown": 3.741,
+     "value_edited": 4.11,
+     "edits": {
+      "delete": 11,
+      "synonym": 3
+     }
+    },
+    "fiction-rumpelstilzchen": {
+     "coverage_before": 0.9061,
+     "coverage_after": 0.9143,
+     "coverage_full_before": 0.8285,
+     "coverage_full_after": 0.8372,
+     "glosses_needed_gloss_only": 40,
+     "glosses_needed_after": 42,
+     "learning_glosses": 8,
+     "protected_tokens": 16,
+     "tokens_counted": 831,
+     "tokens_after": 828,
+     "changed_share": 0.0084,
+     "value_left_unknown": 3.86,
+     "value_edited": 3.692,
+     "edits": {
+      "synonym": 3,
+      "delete": 3
+     }
+    },
+    "wiki-berliner_mauer": {
+     "coverage_before": 0.9193,
+     "coverage_after": 0.925,
+     "coverage_full_before": 0.8148,
+     "coverage_full_after": 0.8195,
+     "glosses_needed_gloss_only": 39,
+     "glosses_needed_after": 35,
+     "learning_glosses": 13,
+     "protected_tokens": 13,
+     "tokens_counted": 657,
+     "tokens_after": 653,
+     "changed_share": 0.0076,
+     "value_left_unknown": 3.674,
+     "value_edited": 4.366,
+     "edits": {
+      "synonym": 1,
+      "delete": 3
+     }
+    },
+    "wiki-deutsche_bahn": {
+     "coverage_before": 0.8664,
+     "coverage_after": 0.8716,
+     "coverage_full_before": 0.7603,
+     "coverage_full_after": 0.7652,
+     "glosses_needed_gloss_only": 64,
+     "glosses_needed_after": 62,
+     "learning_glosses": 10,
+     "protected_tokens": 11,
+     "tokens_counted": 584,
+     "tokens_after": 584,
+     "changed_share": 0.0051,
+     "value_left_unknown": 4.008,
+     "value_edited": 4.708,
+     "edits": {
+      "head": 2,
+      "synonym": 1
+     }
+    },
+    "wiki-energiewende_in_deutschland": {
+     "coverage_before": 0.8792,
+     "coverage_after": 0.8906,
+     "coverage_full_before": 0.7649,
+     "coverage_full_after": 0.777,
+     "glosses_needed_gloss_only": 73,
+     "glosses_needed_after": 67,
+     "learning_glosses": 12,
+     "protected_tokens": 15,
+     "tokens_counted": 778,
+     "tokens_after": 777,
+     "changed_share": 0.0129,
+     "value_left_unknown": 4.193,
+     "value_edited": 4.372,
+     "edits": {
+      "head": 4,
+      "delete": 1,
+      "synonym": 5
+     }
+    },
+    "wiki-westliche_honigbiene": {
+     "coverage_before": 0.9063,
+     "coverage_after": 0.9118,
+     "coverage_full_before": 0.7414,
+     "coverage_full_after": 0.7459,
+     "glosses_needed_gloss_only": 50,
+     "glosses_needed_after": 46,
+     "learning_glosses": 13,
+     "protected_tokens": 13,
+     "tokens_counted": 683,
+     "tokens_after": 680,
+     "changed_share": 0.0059,
+     "value_left_unknown": 3.432,
+     "value_edited": 4.123,
+     "edits": {
+      "delete": 3,
+      "synonym": 1
+     }
+    }
+   },
+   "maintainer": {
+    "fiction-kafka": {
+     "coverage_before": 0.863,
+     "coverage_after": 0.8797,
+     "coverage_full_before": 0.7974,
+     "coverage_full_after": 0.8124,
+     "glosses_needed_gloss_only": 88,
+     "glosses_needed_after": 78,
+     "learning_glosses": 12,
+     "protected_tokens": 16,
+     "tokens_counted": 810,
+     "tokens_after": 798,
+     "changed_share": 0.0185,
+     "value_left_unknown": 4.567,
+     "value_edited": 4.784,
+     "edits": {
+      "delete": 11,
+      "synonym": 3
+     }
+    },
+    "fiction-rumpelstilzchen": {
+     "coverage_before": 0.9712,
+     "coverage_after": 0.9712,
+     "coverage_full_before": 0.9522,
+     "coverage_full_after": 0.9522,
+     "glosses_needed_gloss_only": 7,
+     "glosses_needed_after": 8,
+     "learning_glosses": 15,
+     "protected_tokens": 16,
+     "tokens_counted": 833,
+     "tokens_after": 833,
+     "changed_share": 0.0,
+     "value_left_unknown": 4.55,
+     "value_edited": null,
+     "edits": {}
+    },
+    "wiki-berliner_mauer": {
+     "coverage_before": 0.8459,
+     "coverage_after": 0.8628,
+     "coverage_full_before": 0.7019,
+     "coverage_full_after": 0.7168,
+     "glosses_needed_gloss_only": 86,
+     "glosses_needed_after": 76,
+     "learning_glosses": 11,
+     "protected_tokens": 13,
+     "tokens_counted": 662,
+     "tokens_after": 656,
+     "changed_share": 0.0211,
+     "value_left_unknown": 4.522,
+     "value_edited": 5.397,
+     "edits": {
+      "delete": 4,
+      "synonym": 8
+     }
+    },
+    "wiki-deutsche_bahn": {
+     "coverage_before": 0.8128,
+     "coverage_after": 0.8162,
+     "coverage_full_before": 0.6355,
+     "coverage_full_after": 0.642,
+     "glosses_needed_gloss_only": 94,
+     "glosses_needed_after": 96,
+     "learning_glosses": 7,
+     "protected_tokens": 11,
+     "tokens_counted": 593,
+     "tokens_after": 593,
+     "changed_share": 0.0067,
+     "value_left_unknown": 4.345,
+     "value_edited": 5.197,
+     "edits": {
+      "synonym": 2,
+      "head": 2
+     }
+    },
+    "wiki-energiewende_in_deutschland": {
+     "coverage_before": 0.7895,
+     "coverage_after": 0.801,
+     "coverage_full_before": 0.6423,
+     "coverage_full_after": 0.6563,
+     "glosses_needed_gloss_only": 124,
+     "glosses_needed_after": 121,
+     "learning_glosses": 11,
+     "protected_tokens": 15,
+     "tokens_counted": 784,
+     "tokens_after": 779,
+     "changed_share": 0.0166,
+     "value_left_unknown": 4.886,
+     "value_edited": 5.306,
+     "edits": {
+      "delete": 5,
+      "synonym": 5,
+      "head": 2
+     }
+    },
+    "wiki-westliche_honigbiene": {
+     "coverage_before": 0.8433,
+     "coverage_after": 0.8532,
+     "coverage_full_before": 0.6575,
+     "coverage_full_after": 0.6648,
+     "glosses_needed_gloss_only": 85,
+     "glosses_needed_after": 85,
+     "learning_glosses": 6,
+     "protected_tokens": 13,
+     "tokens_counted": 689,
+     "tokens_after": 681,
+     "changed_share": 0.0116,
+     "value_left_unknown": 4.502,
+     "value_edited": 4.886,
+     "edits": {
+      "delete": 8
+     }
+    }
+   }
+  },
+  "on_device": {
+   "wiki-deutsche_bahn": {
+    "core": {
+     "start": 0.8128,
+     "after_statistics": 0.8162,
+     "after_round_trip": 0.8399
+    },
+    "full": {
+     "start": 0.6355,
+     "after_statistics": 0.642,
+     "after_round_trip": 0.6573
+    },
+    "statistics_edits": {
+     "synonym": 2,
+     "head": 2
+    },
+    "sentences_changed": 11,
+    "settings": {
+     "generator": "ct2-fp32",
+     "exhaustive": false,
+     "review": false
+    },
+    "funnel": {
+     "candidates": 907,
+     "1 degenerate": 6,
+     "3 no coverage gain": 626,
+     "2 facts/roles": 103,
+     "9 skipped (a better one passed)": 11,
+     "sentences unchanged": 92,
+     "5a German sanity": 32,
+     "4 unanchored noun": 70,
+     "8 claims (NLI)": 14,
+     "sentences changed": 11,
+     "2b meaning adverb lost": 10,
+     "5b agreement": 9,
+     "6 n-gram fit": 13,
+     "7 grammar": 2
+    },
+    "seconds": {
+     "total": 142.5,
+     "statistics": 29.4,
+     "round_trip": 96.6,
+     "load": 16.4
+    }
+   },
+   "wiki-energiewende_in_deutschland": {
+    "core": {
+     "start": 0.7895,
+     "after_statistics": 0.801,
+     "after_round_trip": 0.8085
+    },
+    "full": {
+     "start": 0.6423,
+     "after_statistics": 0.6563,
+     "after_round_trip": 0.6612
+    },
+    "statistics_edits": {
+     "delete": 5,
+     "synonym": 5,
+     "head": 2
+    },
+    "sentences_changed": 4,
+    "settings": {
+     "generator": "ct2-fp32",
+     "exhaustive": false,
+     "review": false
+    },
+    "funnel": {
+     "candidates": 586,
+     "1 degenerate": 0,
+     "4 unanchored noun": 99,
+     "9 skipped (a better one passed)": 11,
+     "sentences unchanged": 66,
+     "3 no coverage gain": 383,
+     "5a German sanity": 36,
+     "sentences changed": 4,
+     "2 facts/roles": 24,
+     "2b meaning adverb lost": 25,
+     "8 claims (NLI)": 2,
+     "6 n-gram fit": 2
+    },
+    "seconds": {
+     "total": 123.9,
+     "statistics": 57.2,
+     "round_trip": 50.6,
+     "load": 15.9
+    }
+   }
+  }
+ }
+}

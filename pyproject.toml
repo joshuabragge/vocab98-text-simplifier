@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vocab98"
+version = "0.1.0"
+description = "Rewrite German text so a learner knows 98% of the words: statistics-first text simplification for comprehensible input."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Joshua Bragge" }]
+requires-python = ">=3.11"
+keywords = ["text simplification", "comprehensible input", "language learning", "German", "lexical coverage", "readability", "paraphrasing", "NLP"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: German",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing :: Linguistic",
+    "Topic :: Education",
+]
+# Light core: enough for the statistics stage's pure parts and the fast tests.
+dependencies = [
+    "numpy>=2",
+    "requests>=2.31",
+    "sacrebleu>=2.4",
+    "spacy>=3.8,<3.9",
+]
+
+[project.optional-dependencies]
+# Translation, embeddings, NLI and the round-trip paraphraser.
+models = [
+    "ctranslate2>=4.5",
+    "sentence-transformers>=3",
+    "sentencepiece>=0.2",
+    "torch>=2.4",
+    "transformers>=4.45",
+]
+dev = ["ruff>=0.8"]
+
+[project.urls]
+Homepage = "https://github.com/joshuabragge/vocab98-text-simplifier"
+"Design notebook" = "https://github.com/joshuabragge/vocab98-text-simplifier/blob/main/docs/design.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]
+ignore = [
+    "E731",  # small lambdas as named helpers are fine here
+    "E741",  # `l` and friends in short comprehensions
+    "B905",  # zip() without strict=: lengths are equal by construction throughout
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["vocab98"]

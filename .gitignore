@@ -1,0 +1,18 @@
+# Everything downloaded or built, and your own vocabulary export. No
+# trailing slash, so a symlinked data folder is ignored too.
+/data
+/.venv
+__pycache__/
+*.pyc
+*.egg-info/
+/build/
+.ruff_cache/
+.DS_Store
+
+# Swift bridge binaries (make bridges)
+/swift/applefm/applefm
+/swift/appletranslate/appletranslate
+
+# Never commit a vocabulary export, wherever it lands
+de.json
+*-vocabulary*.json

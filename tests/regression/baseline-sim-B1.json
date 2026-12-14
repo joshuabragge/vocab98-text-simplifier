@@ -1,0 +1,64 @@
+{
+  "note": "v9 code (commit 3006ed0a), simulated B1 reader seed 0, six lab texts",
+  "source": [
+    "20261213-130545-baseline-simB1"
+  ],
+  "runs": {
+    "sim-B1": {
+      "fiction-kafka": {
+        "coverage_before": 0.8716,
+        "coverage_full_before": 0.8021,
+        "coverage_after": 0.8921,
+        "coverage_full_after": 0.8205,
+        "glosses_needed_after": 63,
+        "tokens_counted": 810,
+        "edits": 17
+      },
+      "fiction-rumpelstilzchen": {
+        "coverage_before": 0.8977,
+        "coverage_full_before": 0.8285,
+        "coverage_after": 0.9058,
+        "coverage_full_after": 0.8372,
+        "glosses_needed_after": 35,
+        "tokens_counted": 831,
+        "edits": 6
+      },
+      "wiki-berliner_mauer": {
+        "coverage_before": 0.9193,
+        "coverage_full_before": 0.8148,
+        "coverage_after": 0.928,
+        "coverage_full_after": 0.8224,
+        "glosses_needed_after": 33,
+        "tokens_counted": 657,
+        "edits": 6
+      },
+      "wiki-deutsche_bahn": {
+        "coverage_before": 0.863,
+        "coverage_full_before": 0.7603,
+        "coverage_after": 0.8699,
+        "coverage_full_after": 0.7701,
+        "glosses_needed_after": 62,
+        "tokens_counted": 584,
+        "edits": 6
+      },
+      "wiki-energiewende_in_deutschland": {
+        "coverage_before": 0.8779,
+        "coverage_full_before": 0.7649,
+        "coverage_after": 0.8916,
+        "coverage_full_after": 0.7826,
+        "glosses_needed_after": 63,
+        "tokens_counted": 778,
+        "edits": 14
+      },
+      "wiki-westliche_honigbiene": {
+        "coverage_before": 0.9004,
+        "coverage_full_before": 0.7414,
+        "coverage_after": 0.9074,
+        "coverage_full_after": 0.7472,
+        "glosses_needed_after": 49,
+        "tokens_counted": 683,
+        "edits": 5
+      }
+    }
+  }
+}
