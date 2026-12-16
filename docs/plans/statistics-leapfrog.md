@@ -21,8 +21,9 @@ cap it:
 
 1. **Gate brittleness (binding today).** Of 49 candidate attempts on
    Deutsche Bahn, 45 were rejected, 43 of them by two gates: 30 by
-   `dict_sense` and 13 by `meaning_span`. Of the 35 lemmas that reached the
-   stage with a candidate, 4 were accepted (~11%). The attempt log shows
+   `dict_sense` and 13 by `meaning_span`. Of the 22 lemmas that produced
+   an attempt, 4 were accepted (18%; 13% of the 30 lemmas that had a
+   candidate). The attempt log shows
    both gates rejecting correct swaps for formal reasons (a literal gloss
    word missing; the English translator inserting or dropping an article or
    an "also"). The statistics-stage gates have never been scored against the
@@ -33,8 +34,8 @@ cap it:
    same POS. The stage makes 0–14 edits per text against ~100 unknown lemmas
    per text, so coverage moves by tenths of a point to under two points.
    More supply only pays once the gates convert it (item 1): at today's
-   ~11% conversion, WP2's 108 new lemmas would yield roughly a dozen edits
-   across the six texts.
+   13–18% conversion, WP2's 108 new lemmas would yield roughly 15–20
+   accepted lemmas across the six texts.
 3. **Deletions carry most of the gain and are the least precise.** 28 of the
    50 maintainer-run statistics edits are deletions (Kafka 11 of 14,
    Honigbiene 8 of 8), and deletion is the worst gold category (2 good,
@@ -52,7 +53,7 @@ Ranked work packages:
 | WP | What | Expected payoff | Effort | Output-changing |
 |---|---|---|---|---|
 | 1 | Swap- and delete-gate repairs + gold evaluation of those gates + labelling of rejected attempts | recovers rejected good swaps; measures the deletion path; makes all later numbers trustworthy | small–medium | yes (one switch per gate) |
-| 2 | Candidate supply from resources on disk (inverted WikDict, Odenet synonyms, compound recombination, morph relatives) | largest text-side ceiling, but conditional on WP1: probe ceiling +0.4 to +7.1 points per text before any gate; at today's ~11% gate conversion, about a dozen edits across six texts | medium | yes (new source flags) |
+| 2 | Candidate supply from resources on disk (inverted WikDict, Odenet synonyms, compound recombination, morph relatives) | largest text-side ceiling, but conditional on WP1: probe ceiling +0.4 to +7.1 points per text before any gate; at today's 13–18% conversion, roughly 15–20 accepted lemmas across six texts | medium | yes (new source flags) |
 | 3 | Calibrated swap acceptance (feature join + learned reranker) | needed for WP2; replaces magic thresholds | medium | yes (new gate switch) |
 | 4 | Distributional model + bidirectional LM + LM as generator | more candidates, better context fit and ranking | medium–large | yes |
 | 5 | Word-level MT pivot as a candidate source | context-sensitive supply without an LLM | medium | yes |
@@ -90,8 +91,13 @@ running out of accepted candidates.
 The run file also reports `glosses_needed_gloss_only` and
 `glosses_needed_after`, but they are not comparable as a before/after pair:
 Rumpelstilzchen goes 7 → 8 with zero edits, and Deutsche Bahn 94 → 96 with
-four. Until the difference between the two counts is explained (WP9), this
-plan does not use them as evidence.
+four. They differ by definition, not by the edits:
+`glosses_needed_gloss_only` is computed before edits with no exclusion,
+while `glosses_needed_after` excludes the protected learning-budget words
+(`run()` passes `exclude=kept`), so a zero-edit text and a 4-edit text both
+move by construction. A matched pair (same exclusion before and after) is
+what would measure the edits' effect on glosses (WP9); until then this plan
+does not use them as evidence.
 
 ### 2.2 Funnel (attempt logs of the same run)
 
@@ -102,11 +108,17 @@ Deutsche Bahn, maintainer: 49 attempts, 4 accepted.
 - Lemma outcomes: `no_synonyms` 41, `no_known_synonym` 20,
   `no_synonym_same_pos` 3, `gender` 5, `aux_sein` 3, `pos` 2,
   `dict_sense` 14, `meaning_span` 2, `ngram` 1, `quoted` 2,
-  `partial` 2, accepted `synonym` 2 and `head` 2.
-- Conversion: 99 lemma outcomes; 64 had no usable candidate
-  (`no_synonyms`, `no_known_synonym`, `no_synonym_same_pos`); of the 35
-  that had one, 4 were accepted (~11%). The gates, not supply, are the
-  binding constraint for lemmas that already have a candidate.
+  `partial` 2, `synonym` 2. The accepted edits are synonym 2 and head 2
+  (`_substitute` reports a fully accepted head as `synonym` and a partly
+  accepted lemma as `partial`).
+- Conversion: 98 lemma outcomes; 64 had no usable candidate
+  (`no_synonyms`, `no_known_synonym`, `no_synonym_same_pos`), 2 were
+  quoted and never tried, 2 had no editable POS family, and 8 had a
+  candidate that failed inflection (`gender` 5, `aux_sein` 3). 22 lemmas
+  produced attempts, of which 4 were accepted (18%; 4 of the 30 lemmas
+  that had a candidate, 13%). The gates, not supply, are the binding
+  constraint for lemmas that already have a candidate: 18 of the 22
+  attempted lemmas were rejected by them.
 
 Energiewende, maintainer: 65 attempts, 12 accepted.
 
@@ -175,10 +187,10 @@ usable. Treat these as ceilings, not predictions.
 Two discounts apply before reading the last column as a payoff:
 
 - **Gate conversion.** The ceiling assumes every new lemma is swapped. At
-  the ~11% conversion measured on Deutsche Bahn (§2.2), 108 lemmas become
-  roughly 12 accepted lemmas across the six texts. WP2 is worth its ceiling
-  only to the extent WP1/WP3 raise conversion without admitting wrong
-  swaps.
+  the 13–18% conversion measured on Deutsche Bahn (§2.2), 108 lemmas
+  become roughly 15–20 accepted lemmas across the six texts. WP2 is worth
+  its ceiling only to the extent WP1/WP3 raise conversion without
+  admitting wrong swaps.
 - **Concentration.** Deutsche Bahn's +7.1 comes from 19 lemmas, so a few
   high-frequency lemmas (likely domain terms) must carry most of it. The
   probe script (WP1) should report the share of each text's ceiling carried
@@ -331,7 +343,7 @@ reader knows, without adding a model.
 **Why.** Two thirds of unknown lemmas never produce a candidate (§2.2);
 §2.4 quantifies the untapped supply: 108 extra lemmas from the inverted
 WikDict dictionary alone, a ceiling of +0.4 to +7.1 points per text before
-any gate. At today's ~11% conversion that is about a dozen accepted lemmas
+any gate. At today's 13–18% conversion that is about 15–20 accepted lemmas
 across six texts, so WP2 follows WP1: its value scales with how much WP1
 (and later WP3) raise conversion at the same precision.
 
