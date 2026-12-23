@@ -124,8 +124,14 @@ class Regression(unittest.TestCase):
         (legacy itself is pinned to the frozen baseline above). Coverage may
         drop only by the words kept on purpose (the learning budget) plus
         half a point; glosses to the target within 15%; the words left
-        unknown must be worth more to learn on average."""
+        unknown must be worth more to learn on average.
+
+        The deletion guards (§34) refuse wrong deletions on purpose, and each
+        refused word then needs a gloss, so the 15% envelope is checked
+        without them, and their own effect apart: glosses may rise by at most
+        the deletions they refused, plus the same 3 of slack."""
         new = self._run()
+        unguarded = self._run(delete_guards=False)
         old = self._run(**self.pipeline.LEGACY)
         gains, rows = [], []
         for key, (m, _) in new.items():
@@ -135,8 +141,11 @@ class Regression(unittest.TestCase):
                 self.assertGreaterEqual(m["coverage_after"], o["coverage_after"] - kept_share - 0.005)
                 self.assertAlmostEqual(m["coverage_full_after"], o["coverage_full_after"],
                                        delta=kept_share + 0.005)
-                self.assertLessEqual(abs(m["glosses_needed_after"] - o["glosses_needed_after"]),
+                u = unguarded[key][0]
+                self.assertLessEqual(abs(u["glosses_needed_after"] - o["glosses_needed_after"]),
                                      max(3, 0.15 * o["glosses_needed_after"]))
+                refused = max(0, u["edits"].get("delete", 0) - m["edits"].get("delete", 0))
+                self.assertLessEqual(m["glosses_needed_after"] - u["glosses_needed_after"], refused + 3)
             a, b = m["value_left_unknown"], o["value_left_unknown"]
             rows.append(f"{key[0]:16} {key[1][:24]:24} cov {o['coverage_after']:.3f}→{m['coverage_after']:.3f} "
                         f"kept {kept_share:.3f} glosses {o['glosses_needed_after']}→{m['glosses_needed_after']} "
