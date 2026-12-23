@@ -43,6 +43,7 @@ on** (measured) · **Revisit when**.
 | Delete optional modifiers (§9–10) | on | `delete=false` | About half the edits (6 of 13 on Energiewende, maintainer) | — |
 | Never delete restrictive adjectives (§15) | on (list + suffixes + corpus pairs) | code (`RESTRICTIVE_*`) | Stopped fact changes (*stellvertretende Vorsitzende* → *Vorsitzende*) | — |
 | Never delete time, logic, frequency, negation adverbs (§25) | on (`MEANING_ADVERBS`) | `keep_meaning_adverbs=false` | Blocked 7 deletions in 12 runs, all meaning losses (*vorher* ×2, *fortan* ×2, *insofern* ×2, *langfristig*); −0.1 to −0.3 pts on 3 runs | A deletion check that reads time and logic, not English cosine |
+| Deletion guards (§34) | on | `delete_guards=false` | Six texts, maintainer: wrong deletions 10 → 4, good 15 → 15 (edits 52 → 45); −0.15 pts mean (Kafka −0.66). No ADJD deletions at all | A deletion check that reads what the modifier contributes |
 | Synonyms the reader knows (OpenThesaurus), compound heads (§9) | on | `substitute=false`, `compound_heads=false` | ~1 in 7 accepted swaps wrong after the §10 fixes | A context-aware sense model |
 | Dictionary sense check (§9, §12) | `dict_match=exact` | `embedding` | `embedding`: +0–0.4 pts, 4 wrong of 11 new swaps | — |
 | Collocation and trigram fit (§9, §13) | on, `ngram_min_delta=−1.0` | `collocation_check=false`, `ngram_check=false` | Trigram: ~15 of 18 rejections right | A neural LM on device |

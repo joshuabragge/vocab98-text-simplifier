@@ -47,6 +47,17 @@ class Params:
     substitute: bool = True
     delete: bool = True
     keep_meaning_adverbs: bool = True   # never delete time/logic/frequency/negation adverbs (§25)
+    # §34: more deletions that drop a fact or break the German, from reading
+    # the 28 deletions of 2026-12-23 (10 wrong): never delete an adverbial
+    # adjective (ADJD: no ADJD deletions at all; they say how or how surely,
+    # hilflos, offenbar), a directional adverb (von der Höhe herab), a
+    # duration (jahrzehntelang), the focus of "was für ein" (was für einen
+    # anstrengenden Beruf!), or the head of an extended attribute the parser
+    # split off (im Vergleich zu seinem Umfang kläglich dünnen Beine); and run
+    # the agreement check on deletions (Auswahl geeigneter Stämme).
+    # Default on (2026-12-23, §34): six texts, maintainer, 10 → 4 wrong
+    # deletions, no good one lost, −0.15 pts mean.
+    delete_guards: bool = True
     max_candidates: int = 10
     # D2: a synonym the reader is learning (LingQ 3–4 under the known
     # cut-off) ranks after known ones. It adds an encounter, not coverage.
@@ -304,7 +315,7 @@ def analyse(res: Resources, paragraphs: list[str], params: Params, docs: list | 
                 verb.particle, part.particle_of = part.idx, verb.idx
         # deletable optional modifiers
         for t in doc:
-            span = _deletable(t, res, params.keep_meaning_adverbs)
+            span = _deletable(t, res, params.keep_meaning_adverbs, params.delete_guards)
             if span:
                 toks[base + t.i].delete_span = [base + i for i in span]
         # short quotations are terms or titles („antifaschistischer Schutzwall“)
@@ -339,6 +350,7 @@ LEGACY_COGNATES = {"cognate_match": "raw", "cognate_min_len": 5, "cognate_contex
 # Everything as when the frozen regression baselines were made (before §16
 # and §25), for comparisons and the regression tests.
 LEGACY = {"edit_order": "count", "protect_mode": "legacy", "keep_meaning_adverbs": False, "cognate_swaps": "off",
+          "delete_guards": False,
           **LEGACY_COGNATES}
 
 
@@ -406,6 +418,47 @@ RESTRICTIVE_WORDS = {
 # (Gregor's "fünfjährigen Dienstes" → "Dienstes", gold set sw-00, §32).
 QUANTITY_SUFFIXES = ("jährig", "tägig", "wöchig", "monatig", "stündig", "minütig", "sekündig",
                      "prozentig", "stellig", "köpfig", "teilig", "fach", "malig")
+# §34 (delete_guards): durations, "for decades" (jahrzehntelang, tagelang)
+DURATION_SUFFIXES = ("jahrelang", "zehntelang", "hundertelang", "tagelang", "wochenlang", "monatelang",
+                     "stundenlang", "minutenlang", "sekundenlang", "nächtelang", "lebenslang")
+# §34 (delete_guards): directional adverbs complete a phrase (von der Höhe
+# herab, die Treppe hinauf); deleting them changes the motion or the sense
+DIRECTIONAL_ADVERBS = {"empor", "entlang", "fort", "weg", "zurück", "vorbei", "abwärts", "aufwärts"}
+
+
+def _directional(lemma: str) -> bool:
+    low = lemma.lower()
+    return low in DIRECTIONAL_ADVERBS or (low[:3] in ("her", "hin") and len(low) > 4
+                                          and low[3:] in ("ab", "unter", "auf", "aus", "ein", "über", "an",
+                                                          "um", "bei", "nieder", "vor", "zu", "durch", "weg"))
+
+
+def _guarded(t) -> bool:
+    """§34: deletions that drop a fact or break the German (delete_guards)."""
+    sent = t.sent
+    low = t.text.lower()
+    if t.tag_ == "ADJD" and t.dep_ == "mo":
+        return True   # manner: "flimmerten ihm hilflos vor den Augen"
+    if t.tag_ == "ADV" and _directional(t.lemma_):
+        return True
+    if t.tag_ in ("ADJA", "ADJD", "ADV") and (low.endswith(DURATION_SUFFIXES)
+                                               or t.lemma_.lower().endswith(DURATION_SUFFIXES)):
+        return True
+    if t.tag_ == "ADJA" and t.head.i > t.i:
+        # an extended attribute the parser split off: a noun between the head
+        # noun's leftmost dependent and the adjective (Seine vielen, im
+        # Vergleich zu seinem Umfang kläglich dünnen Beine). Plain word order
+        # (weil die Regierung neue Steuern plant) has none.
+        first = min([k.i for k in t.head.children if k.i < t.i] + [t.i])
+        if any(t.doc[j].pos_ in ("NOUN", "PROPN") for j in range(first + 1, t.i)):
+            return True
+        # the focus of an exclamation: was für (ein) … (was für einen anstrengenden Beruf!)
+        j = t.i - 1
+        while j > sent.start and t.doc[j].tag_ in ("ART", "ADV", "ADJD", "ADJA"):
+            j -= 1
+        if j > sent.start and t.doc[j].lower_ == "für" and t.doc[j - 1].lower_ == "was":
+            return True
+    return False
 
 
 def _restrictive(t, res) -> bool:
@@ -485,8 +538,10 @@ def lost_meaning_adverbs(res: Resources, before: str, after: str) -> list[str]:
     return lost
 
 
-def _deletable(t, res=None, keep_meaning_adverbs: bool = False) -> list[int] | None:
+def _deletable(t, res=None, keep_meaning_adverbs: bool = False, guards: bool = False) -> list[int] | None:
     sent = t.sent
+    if guards and _guarded(t):
+        return None
     prev = t.doc[t.i - 1] if t.i > sent.start else None
     nxt = t.doc[t.i + 1] if t.i + 1 < sent.end else None
     if t.dep_ in ("cj", "cd") or any(c.dep_ in ("cj", "cd") for c in t.children):
@@ -970,7 +1025,7 @@ def check(d: Doc, checker, kind: str, key: str, new: str | None,
             gram = new_grammar_errors(befores[i], afters[i])
             if gram:
                 reason = "grammar"
-            elif kind == "llm" or p.agreement_check:
+            elif kind == "llm" or p.agreement_check or (kind == "delete" and p.delete_guards):
                 from vocab98.agreement import new_agreement_errors
                 agr = new_agreement_errors(d.res.nlp, befores[i], afters[i])
                 if agr:
@@ -997,7 +1052,8 @@ def _gate_enabled(p: Params, gate: str, kind: str) -> bool:
     """Would check() apply this gate (its switch is on), for this kind?"""
     return {"meaning": True, "cognate_unconfirmed": p.cognate_context, "dict_sense": p.dict_check,
             "meaning_span": True, "ngram": p.ngram_check, "collocation": p.collocation_check,
-            "grammar": True, "agreement": kind == "llm" or p.agreement_check}[gate]
+            "grammar": True,
+            "agreement": kind == "llm" or p.agreement_check or (kind == "delete" and p.delete_guards)}[gate]
 
 
 def _all_gates(d: Doc, checker, kind: str, key: str, new: str | None, s: int, changes: dict[int, str],

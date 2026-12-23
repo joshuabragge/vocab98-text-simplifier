@@ -27,7 +27,7 @@ choice, its switch and its measured cost: `tradeoffs.md`.
 
 ## Next
 
-0. **Statistics (§33):** tighten deletions (7 of 10 wrong ones on Kafka);
+0. **Statistics (§33):** tighten deletions (6 of 10 wrong ones on Kafka; done in §34);
    benchmark `en_stem_fix` as a default; a sense signal for the dictionary
    check only if it beats the current one on §33's labels. Drop WP10.
 

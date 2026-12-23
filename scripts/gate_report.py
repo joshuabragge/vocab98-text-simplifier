@@ -83,7 +83,7 @@ def params(run: pathlib.Path) -> dict:
 
 def enabled(p: dict, gate: str, kind: str) -> bool:
     if gate == "agreement":
-        return kind == "llm" or p["agreement_check"]
+        return kind == "llm" or p["agreement_check"] or (kind == "delete" and p.get("delete_guards", False))
     return p.get(SWITCH.get(gate, ""), True)
 
 

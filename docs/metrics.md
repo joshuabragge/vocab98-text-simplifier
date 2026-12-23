@@ -11,6 +11,7 @@ One row per run, newest first. Core coverage is the share of counted words the r
 
 | Run | Commit | Suite | Note | Start, B1 | Statistics, B1 | Statistics, maintainer | On-device DB | On-device EW | Good on reading | Gold: wrong caught / good passed | Time DB / EW | Hardware |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23-103041-2e4019c | `2e4019c` | standard | deletion guards on (delete_guards, §34) | 89.1% | 89.9% | 86.3% | 81.3% → 84.1%, 13 sent. | 79.0% → 80.7%, 2 sent. | — | 24/42 / 58/60 | 141 s / 128 s | Mac mini Apple M2 Pro, 16 GB |
 | 2026-12-14-015725-3a12882 | `3a12882` | standard | quantity-adjectives | 89.1% | 90.0% | 86.4% | 81.3% → 84.0%, 11 sent. | 79.0% → 80.8%, 4 sent. | — | — | 142 s / 124 s | Mac mini Apple M2 Pro, 16 GB |
 | 2026-12-14-010458-b6ecb7e | `b6ecb7e` | standard | gate-anchor-counts | 89.1% | 90.0% | 86.4% | 81.3% → 84.1%, 13 sent. | 79.0% → 80.8%, 4 sent. | — | — | 174 s / 165 s | Mac mini Apple M2 Pro, 16 GB |
 | 2026-12-14-003511-64edb08 | `64edb08` | standard | gold-set (110 pairs, corrected labels) | 89.1% | 90.0% | 86.4% | 81.3% → 84.0%, 11 sent. | 79.0% → 80.8%, 4 sent. | — | 23/42 / 56/60 | 196 s / 159 s | Mac mini Apple M2 Pro, 16 GB |
@@ -22,9 +23,9 @@ One row per run, newest first. Core coverage is the share of counted words the r
 | 2026-12-13-222150-392f357 | `392f357` | standard | gate-anchor-counts | 89.1% | 90.0% | 86.4% | 81.3% → 84.1%, 12 sent. | 79.0% → 80.8%, 4 sent. | — | — | 113 s / 104 s | Mac mini Apple M2 Pro, 16 GB |
 | 2026-12-13-2037-50e8e0b | `50e8e0b` | standard | baseline after §25 (cognates in context, adverb guard, float32 paraphraser) | 89.1% | 90.0% | 86.4% | 81.3% → 84.0%, 11 sent. | 79.0% → 80.8%, 4 sent. | DB round trip: 11/11; EW round trip: 3/4 (Steigerung auf → um) | — | 116 s / 108 s | Mac mini Apple M2 Pro, 16 GB |
 
-## Latest run: 2026-12-14-015725-3a12882
+## Latest run: 2026-12-23-103041-2e4019c
 
-Compared with 2026-12-14-010458-b6ecb7e (same suite). Δ in points of core coverage.
+Compared with 2026-12-14-015725-3a12882 (same suite). Δ in points of core coverage.
 
 **Starting core coverage** (counting rules only)
 
@@ -35,29 +36,29 @@ Compared with 2026-12-14-010458-b6ecb7e (same suite). Δ in points of core cover
 | B2 | 91.0% | 92.4% | 94.2% | 90.2% | 91.6% | 92.2% |
 | maintainer | 86.3% | 97.1% | 84.6% | 81.3% | 79.0% | 84.3% |
 
-**Statistics stage** (429 s for all runs): core coverage before → after, edits, glosses still needed for 98%
+**Statistics stage** (484 s for all runs): core coverage before → after, edits, glosses still needed for 98%
 
 | Reader | Text | Core | Edits | Glosses for 98% | Δ after vs previous |
 |---|---|---|---|---|---|
-| B1 | fiction-kafka | 86.9% → 88.6% | 14 | 71 | -0.1 |
+| B1 | fiction-kafka | 86.9% → 87.9% | 9 | 77 | -0.7 |
 | B1 | fiction-rumpelstilzchen | 90.6% → 91.4% | 6 | 42 | +0.0 |
-| B1 | wiki-berliner_mauer | 91.9% → 92.5% | 4 | 35 | +0.0 |
+| B1 | wiki-berliner_mauer | 91.9% → 92.3% | 3 | 36 | -0.2 |
 | B1 | wiki-deutsche_bahn | 86.6% → 87.2% | 3 | 62 | +0.0 |
-| B1 | wiki-energiewende_in_deutschland | 87.9% → 89.1% | 10 | 67 | +0.0 |
+| B1 | wiki-energiewende_in_deutschland | 87.9% → 89.2% | 11 | 66 | +0.1 |
 | B1 | wiki-westliche_honigbiene | 90.6% → 91.2% | 4 | 46 | +0.0 |
-| maintainer | fiction-kafka | 86.3% → 88.0% | 14 | 78 | -0.1 |
+| maintainer | fiction-kafka | 86.3% → 87.3% | 9 | 84 | -0.7 |
 | maintainer | fiction-rumpelstilzchen | 97.1% → 97.1% | 0 | 8 | +0.0 |
 | maintainer | wiki-berliner_mauer | 84.6% → 86.3% | 12 | 76 | +0.0 |
 | maintainer | wiki-deutsche_bahn | 81.3% → 81.6% | 4 | 96 | +0.0 |
-| maintainer | wiki-energiewende_in_deutschland | 79.0% → 80.1% | 12 | 121 | +0.0 |
-| maintainer | wiki-westliche_honigbiene | 84.3% → 85.3% | 8 | 85 | -0.1 |
+| maintainer | wiki-energiewende_in_deutschland | 79.0% → 80.2% | 13 | 120 | +0.1 |
+| maintainer | wiki-westliche_honigbiene | 84.3% → 85.2% | 7 | 86 | -0.1 |
 
 **On-device stack** (statistics → round trip)
 
 | Text | Start | After statistics | After round trip | Sentences | Total s | Statistics s | Round trip s | Load s |
 |---|---|---|---|---|---|---|---|---|
-| wiki-deutsche_bahn | 81.3% | 81.6% | 84.0% | 11 | 142.5 | 29.4 | 96.6 | 16.4 |
-| wiki-energiewende_in_deutschland | 79.0% | 80.1% | 80.8% | 4 | 123.9 | 57.2 | 50.6 | 15.9 |
+| wiki-deutsche_bahn | 81.3% | 81.6% | 84.1% | 13 | 141.1 | 35.7 | 89.7 | 15.6 |
+| wiki-energiewende_in_deutschland | 79.0% | 80.2% | 80.7% | 2 | 128.2 | 74.4 | 38.7 | 14.9 |
 
 **Environment**
 
