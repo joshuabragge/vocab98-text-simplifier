@@ -249,6 +249,7 @@ counting rules does. The ones that matter most:
 | `gloss_once_nouns` | on | A repeated unknown noun is glossed once, then counts as covered |
 | `delete`, `substitute`, `compound_heads` | on | The three statistical edit kinds |
 | `keep_meaning_adverbs` | on | Never delete time, logic, frequency or negation adverbs (*vorher*, *insofern*, *langfristig*) |
+| `delete_guards` | on | Never delete an adverbial adjective, a directional adverb, a duration, the focus of *was für*, or a split extended attribute; agreement check on deletions (§34) |
 | `dict_check`, `dict_match` | on, `exact` | A synonym must share an English gloss with the original's sense |
 | `collocation_check`, `ngram_check`, `ngram_min_delta` | on, on, −1.0 | Corpus-based context fit |
 | `en_stem_fix` | off | English stem that matches *merge*/*merged*, *stop*/*stopped* when finding the edited word's chunk and sense (§33) |

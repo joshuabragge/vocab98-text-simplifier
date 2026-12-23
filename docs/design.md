@@ -1134,7 +1134,7 @@ any one gate frees at most a few dozen attempts.
 | cognate | 1 | 0 | 1 |
 | all | 34 (65%) | 12 | 6 |
 
-Deletions are the weak spot: 7 of the 10 wrong ones are on Kafka
+Deletions are the weak spot: 6 of the 10 wrong ones are on Kafka
 (*ungeheueren Ungeziefer* → *Ungeziefer*, *faulen Sohnes*, *anstrengenden
 Beruf*, a broken *im Vergleich zu seinem Umfang Beine*); the others drop a
 fact (*jahrzehntelang*, *bewaffneten*, *verlängerten Hinterleib*) or break
@@ -1198,3 +1198,54 @@ lever (dictionary check off) buys +0.36 points at half wrong. Gender
 rewriting is worth 1 token. Next: tighten deletions (Kafka first), and
 replace the dictionary check only with a sense signal that beats it on
 these labels; don't build WP10.
+
+## 34. Deletion guards (2026-12-23)
+
+**Correction to §33:** 6 of the 10 wrong deletions were on Kafka, not 7.
+
+**Why wrong deletions got through.** A deletion is checked only by the
+sentence-level meaning test at the lenient thresholds (chrF ≥ 45, cos ≥
+0.80) and LanguageTool: no word-level span check (`span_cos` is `None` for
+deletions) and no n-gram check. Dropping one modifier barely moves sentence
+scores, so wrong deletions scored as high as good ones (*faulen Sohnes*
+95.8 / 0.981, *bewaffneten Angehörigen* 96.3 / 0.987); no threshold
+separates them. By mechanism, the 10 wrong ones of §33:
+
+- broke the German: *Auswahl geeigneter Stämme* → *Auswahl Stämme*
+  (agreement.py flags it, but it ran only on model swaps), and *im
+  Vergleich zu seinem Umfang kläglich dünnen Beine* → *… Umfang Beine*
+  (spaCy attached the extended attribute to *vielen*, so the "adjective has
+  dependents" rule didn't see it);
+- removed a phrase's completion or a fact the existing lists missed:
+  *von der Höhe herab* (directional), *jahrzehntelang* (duration), the
+  focus of *was für einen anstrengenden Beruf!*, the manner adverbial
+  *hilflos*;
+- removed content no surface rule sees: *ungeheueren Ungeziefer*, *faulen
+  Sohnes*, *vier bewaffneten Angehörigen*, *verlängerten Hinterleib*.
+
+**Fix** (`delete_guards`, default on; `false` restores the old candidates
+and gate chain exactly, checked: identical edit logs on six texts). Never
+delete an adverbial adjective (ADJD; in practice no ADJD deletions, which
+on §33's labels were 0 good, 1 borderline, 2 wrong), a directional adverb,
+a duration adverb, the focus of *was für (ein)*, or an adjective after a
+noun inside its own noun phrase (a split extended attribute); run the
+agreement check on deletions. A rule for adjectives after numbers was
+tried and dropped in review (*zwei große Häuser* → *zwei Häuser* is fine).
+
+**Result** (six texts, maintainer, labels from §33):
+
+| | Edits | Deletions good / wrong / borderline | All good / wrong / borderline | Mean gain |
+|---|---|---|---|---|
+| Before | 52 | 15 / 10 / 3 | 34 / 12 / 6 | +1.02 |
+| Guards | 45 | 15 / 4 / 2 | 34 / 6 / 5 | +0.87 |
+| No deletions on fiction | 41 | 13 / 4 / 0 | 32 / 6 / 3 | +0.80 |
+| Guards + no deletions on fiction | 39 | 13 / 2 / 0 | 32 / 4 / 3 | +0.76 |
+
+The guards drop 6 wrong deletions and 1 borderline, keep all 15 good ones,
+and cost 0.15 points on average (Kafka 1.67 → 1.01, Berliner Mauer −0.13,
+Honigbiene −0.13). Switching deletions off for fiction as well removes
+Kafka's last 2 wrong deletions but also its 2 good and 2 borderline ones,
+for −0.64 points on Kafka; not done. The simulated B1 reader on the same
+texts: the guards block 7 deletions, 6 wrong and 1 borderline, none good
+(same texts, so not an independent check). Left: 4 wrong deletions that
+need a check of what a modifier contributes, not a word list.

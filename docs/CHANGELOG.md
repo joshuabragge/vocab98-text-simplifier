@@ -4,6 +4,13 @@ Dated log of what landed. Results and their evidence: `design.md`.
 
 ## 2026-12-23
 
+- Deletion guards (§34), default on: no adverbial-adjective, directional or
+  duration deletions, none of a *was für* focus or a split extended
+  attribute, and the agreement check on deletions. Wrong deletions 10 → 4
+  on six texts, no good one lost, −0.15 pts. `delete_guards=false` and
+  `pipeline.LEGACY` restore the old behaviour. §33's Kafka count corrected
+  (6 of 10, not 7).
+
 - Statistics stage measured before changing gates (§33): `log_all_gates`
   logs every gate's verdict without changing decisions (identical edit
   logs on six texts); `en_stem_fix` fixes the English stem in the span and
