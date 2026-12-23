@@ -1,11 +1,11 @@
 {
-  "2026-12-13-2037-50e8e0b": {
-    "DB round trip": "11/11",
-    "EW round trip": "3/4 (Steigerung auf → um)"
-  },
-  "2026-12-23-103041-2e4019c": {
-    "statistics maintainer": "45 edits: 34 good, 6 wrong, 5 borderline (labels in design.md §33, §34)",
-    "DB round trip": "10/13 good; 2 borderline (aufgestellt → gegründet; Eisenbahnverkehrsunternehmen → Eisenbahnunternehmen); 1 wrong (second pass: Sie heißt → Es heißt, for die Gesellschaft)",
-    "EW round trip": "2/2"
-  }
+ "2026-12-13-2037-50e8e0b": {
+  "DB round trip": "11/11",
+  "EW round trip": "3/4 (Steigerung auf → um)"
+ },
+ "2026-12-23-103041-2e4019c": {
+  "statistics maintainer": "45 edits: 34 good, 6 wrong, 5 borderline (labels in design.md §33, §34)",
+  "DB round trip": "10/13 good; 2 borderline (aufgestellt → gegründet; Eisenbahnverkehrsunternehmen → Eisenbahnunternehmen); 1 wrong (second pass: Sie heißt → Es heißt, for die Gesellschaft)",
+  "EW round trip": "2/2"
+ }
 }
