@@ -116,6 +116,15 @@ class Params:
     ngram_check: bool = True
     ngram_min_delta: float = -1.0    # SLOR-normalised; calibrated on 49 reviewed swaps, spec §13
     collocation_min_orig: int = 2
+    # Statistics plan WP1: the English stem used to find the edited word's
+    # chunk (span_near) and its sense (_dict_reason) matches merge/merged,
+    # increase/increased, stop/stopped. Off = the legacy stem, which doesn't.
+    en_stem_fix: bool = False
+    # Statistics plan WP0: run every gate on every attempt and log each
+    # verdict in Attempt.gates. Decisions don't change (the first failing
+    # gate in the usual order still decides); it costs one LanguageTool call
+    # per attempt instead of per attempt that passed the cheaper gates.
+    log_all_gates: bool = False
     candidate_policy: str = "best-first"  # or "consistent" (R1: one synonym per lemma, everywhere)
     # -- what the percentage counts ("core coverage") --
     # Defaults chosen by the maintainer, 2026-12-13 (spec §14). Each is a switch;
@@ -240,6 +249,7 @@ class Attempt:
     dict_sim: float | None = None    # meaning match of the glosses (None: exact match or no check)
     dict_pair: str = ""              # the two glosses that matched best
     ngram_delta: float | None = None  # LM: edited minus original, mean log score (negative = reads worse)
+    gates: dict | None = None        # log_all_gates: every gate's verdict (True = pass, None = not applicable)
 
 
 # -- ① analyse -------------------------------------------------------------
@@ -901,13 +911,13 @@ def check(d: Doc, checker, kind: str, key: str, new: str | None,
     en_a = checker.mt.translate(afters)
     edits, ok_all = [], True
     swap = kind in ("synonym", "learning", "frequency", "llm", "cognate")
-    orig_stems = d.res.gloss_stems(key) if swap else set()
+    orig_stems = d.res.gloss_stems(key, p.en_stem_fix) if swap else set()
     for i, s in enumerate(sents):
         c, cos = scores[i]
         rem, add, sc = ("", "", None)
         if swap:
             # word level: only the chunk that holds the edited word
-            rem, add, sc = checker.span_near(en_c[i], en_a[i], orig_stems)
+            rem, add, sc = checker.span_near(en_c[i], en_a[i], orig_stems, p.en_stem_fix)
         elif kind == "head":
             rem, add, sc = checker.span(en_c[i], en_a[i])
             if not add and 0 < len(rem.split()) <= p.head_max_dropped_words:
@@ -922,8 +932,27 @@ def check(d: Doc, checker, kind: str, key: str, new: str | None,
         if d.res.ngram is not None and kind != "delete":
             from vocab98.ngram import words as _words
             lm = d.res.ngram.compare(_words(currents[i]), _words(afters[i]))
+        gates = None
         if not p.checks:
             pass
+        elif p.log_all_gates:
+            gates = _all_gates(d, checker, kind, key, new, s, per_sent[s], befores[i], afters[i],
+                               en_c[i], en_a[i], c, cos, chrf_min, cos_min, rem, add, sc, lm)
+            # the same order and switches as the chain below: the first
+            # enabled gate that fails decides
+            first = len(GATE_ORDER)
+            for n, g in enumerate(GATE_ORDER):
+                if gates.get(g) is False and _gate_enabled(p, g, kind):
+                    reason, first = (gates["dict_reason"] if g == "dict_sense" else g), n
+                    break
+            if swap and p.dict_check and first >= GATE_ORDER.index("dict_sense"):
+                dinfo.update(gates["dict_info"])   # what the chain would have logged
+            if reason == "grammar":
+                gram = gates["grammar_errors"]
+            elif reason == "agreement":
+                gram = gates["agreement_errors"]
+            gates = {k: v for k, v in gates.items()
+                     if k not in ("grammar_errors", "agreement_errors", "dict_reason", "dict_info")}
         elif c < chrf_min or cos < cos_min:
             reason = "meaning"
         elif kind == "cognate" and p.cognate_context and not _cognate_confirmed(d, new, en_a[i]):
@@ -950,13 +979,53 @@ def check(d: Doc, checker, kind: str, key: str, new: str | None,
                            round(c, 1), round(cos, 3), gram, not reason, reason,
                            rem, add, None if sc is None else round(sc, 3),
                            dinfo.get("sim"), dinfo.get("pair", ""),
-                           None if lm is None else round(lm, 3)))
+                           None if lm is None else round(lm, 3), gates))
         if reason:
             ok_all = False
             continue
         edits.append(Edit(kind, key, new, s, per_sent[s], befores[i], afters[i],
                           en_b[i], en_a[i], round(c, 1), round(cos, 3)))
     return edits if ok_all else (edits or None)
+
+
+# WP0: the gates in the order check() applies them
+GATE_ORDER = ("meaning", "cognate_unconfirmed", "dict_sense", "meaning_span", "ngram",
+              "collocation", "grammar", "agreement")
+
+
+def _gate_enabled(p: Params, gate: str, kind: str) -> bool:
+    """Would check() apply this gate (its switch is on), for this kind?"""
+    return {"meaning": True, "cognate_unconfirmed": p.cognate_context, "dict_sense": p.dict_check,
+            "meaning_span": True, "ngram": p.ngram_check, "collocation": p.collocation_check,
+            "grammar": True, "agreement": kind == "llm" or p.agreement_check}[gate]
+
+
+def _all_gates(d: Doc, checker, kind: str, key: str, new: str | None, s: int, changes: dict[int, str],
+               before: str, after: str, en_current: str, en_after: str, c: float, cos: float,
+               chrf_min: float, cos_min: float, rem: str, add: str, sc: float | None,
+               lm: float | None) -> dict:
+    """Every gate's verdict for one sentence, whatever its switch says
+    (True = pass, False = fail, None = doesn't apply to this kind). Same
+    tests and thresholds as check()'s chain; nothing here decides."""
+    from vocab98.agreement import new_agreement_errors
+    from vocab98.checks import new_grammar_errors
+
+    p = d.params
+    swap = kind in ("synonym", "learning", "frequency", "llm", "cognate")
+    g: dict = {"meaning": not (c < chrf_min or cos < cos_min)}
+    g["cognate_unconfirmed"] = _cognate_confirmed(d, new, en_after) if kind == "cognate" else None
+    info: dict = {}
+    r = _dict_reason(d, key, new, en_current, rem, add, checker, info) if swap else ""
+    g["dict_sense"], g["dict_reason"], g["dict_info"] = (not r) if swap else None, r, info
+    span_min = p.hypernym_span_min if kind == "hypernym" else p.span_cos_min
+    g["meaning_span"] = None if sc is None else not (sc < span_min)
+    g["ngram"] = None if lm is None else not (lm < p.ngram_min_delta)
+    g["collocation"] = (not _collocation_fails(d, s, changes, key)) if swap else None
+    gram = new_grammar_errors(before, after)
+    g["grammar"], g["grammar_errors"] = not gram, gram
+    agr = new_agreement_errors(d.res.nlp, before, after) if not gram else []
+    g["agreement"], g["agreement_errors"] = (not agr) if not gram else None, agr
+    return g
 
 
 def _dict_reason(d: Doc, key: str, new: str | None, en_current: str, rem: str, add: str,
@@ -982,8 +1051,9 @@ def _dict_reason(d: Doc, key: str, new: str | None, en_current: str, rem: str, a
     info = {} if info is None else info
     go, gn = res.short_glosses(key), res.short_glosses(new or "")
     if go and gn:
-        en = {en_stem(w) for w in re.findall(r"[a-z]+", en_current.lower())}
-        stems = lambda g: {en_stem(w) for w in re.findall(r"[a-z]+", g) if len(w) > 2}
+        fx = p.en_stem_fix
+        en = {en_stem(w, fx) for w in re.findall(r"[a-z]+", en_current.lower())}
+        stems = lambda g: {en_stem(w, fx) for w in re.findall(r"[a-z]+", g) if len(w) > 2}
         sense = [g for g in go if stems(g) & en] or go
         if set().union(*map(stems, sense)) & set().union(*map(stems, gn)):
             return ""
@@ -1384,8 +1454,15 @@ def run(res: Resources, checker, paragraphs: list[str], reader: Reader,
         "paragraph_meaning": para_scores,
         **syntax_metrics(d),
     }
-    return Result(metrics, [asdict(e) for e in d.edits], [asdict(a) for a in log], outcomes,
+    return Result(metrics, [asdict(e) for e in d.edits], [_attempt_dict(a) for a in log], outcomes,
                   paras_before, paras_after, protected, glossed)
+
+
+def _attempt_dict(a: Attempt) -> dict:
+    out = asdict(a)
+    if out["gates"] is None:   # log_all_gates off: the attempt log is exactly as before WP0
+        del out["gates"]
+    return out
 
 
 def _substitute(d: Doc, checker, key: str, occs: list[Tok], log: list[Attempt]) -> tuple[str, set[int]]:

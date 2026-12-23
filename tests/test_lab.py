@@ -114,6 +114,45 @@ class SpanTests(unittest.TestCase):
         self.assertEqual(checks.changed_spans("same text", "Same text."), ("", ""))
 
 
+class StemFixTests(unittest.TestCase):
+    """Statistics plan WP1: `en_stem(..., fixed=True)` behind Params.en_stem_fix."""
+
+    PAIRS = [("merge", "merged"), ("increase", "increased"), ("stop", "stopped"),
+             ("plan", "planned"), ("combine", "combined"), ("pass", "passed"), ("free", "freed")]
+
+    def test_fixed_matches_base_and_inflected(self):
+        for a, b in self.PAIRS:
+            with self.subTest(a=a, b=b):
+                self.assertEqual(resources.en_stem(a, True), resources.en_stem(b, True))
+
+    def test_legacy_unchanged(self):
+        # the switch off keeps the old stems, misses included
+        self.assertEqual([resources.en_stem(w) for w in ("merge", "merged", "stopped", "contested", "denied")],
+                         ["merge", "merg", "stopp", "contest", "deny"])
+
+    def test_fixed_keeps_what_already_matched(self):
+        for a, b in [("contest", "contested"), ("deny", "denied"), ("study", "studies"), ("connect", "connected")]:
+            with self.subTest(a=a, b=b):
+                self.assertEqual(resources.en_stem(a, True), resources.en_stem(b, True))
+        self.assertEqual(resources.en_stem("all", True), "all")   # too short to undouble
+        self.assertEqual(resources.en_stem("tree", True), resources.en_stem("trees", True))
+
+    def test_span_near_finds_the_edited_chunk(self):
+        # zusammenlegen → verbinden: the translator also inserted "also"
+        # elsewhere. Legacy: "merge" ≠ "merg", no chunk holds the word, the
+        # worst chunk ('' → "also", 0.0) decides. Fixed: the "merged" chunk.
+        class Emb:
+            def cosine(self, a, b):
+                return 0.5
+        fake = type("C", (), {"emb": Emb()})()
+        before = "the two companies merged in 1994 to form the railway"
+        after = "the two companies were connected in 1994 to also form the railway"
+        stems = lambda fx: {resources.en_stem("merge", fx)}
+        self.assertEqual(checks.Checker.span_near(fake, before, after, stems(False), False), ("", "also", 0.0))
+        self.assertEqual(checks.Checker.span_near(fake, before, after, stems(True), True),
+                         ("merged", "were connected", 0.5))
+
+
 class ReviewFixTests(unittest.TestCase):
     def test_en_stem_and_chunks(self):
         self.assertEqual(resources.en_stem("contested"), resources.en_stem("contest"))

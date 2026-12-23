@@ -2,6 +2,17 @@
 
 Dated log of what landed. Results and their evidence: `design.md`.
 
+## 2026-12-23
+
+- Statistics stage measured before changing gates (§33): `log_all_gates`
+  logs every gate's verdict without changing decisions (identical edit
+  logs on six texts); `en_stem_fix` fixes the English stem in the span and
+  sense checks (off by default; removes the wrong *steigern → verbessern*);
+  `scripts/gate_report.py` compares runs and summarises labels;
+  `scripts/probe_gender.py` counts gender-dropped candidates that would
+  pass with agreement fixed (1 token). `lab.py` also writes the edit log
+  and lemma outcomes as JSON.
+
 ## 2026-12-13
 
 - Repository created from the lab developed inside the Lichtung app's

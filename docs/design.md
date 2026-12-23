@@ -1106,3 +1106,95 @@ first (all to be measured with `make benchmark` plus a reading):
 
 Items 1–4 are cheap and independent: one PR each, benchmarked before and
 after.
+
+## 33. Statistics stage: measured before changing the gates (2026-12-23)
+
+Plan: `docs/plans/statistics-leapfrog.md` (PR #1), steps WP0, WP1 (the
+stemmer only) and the WP10 count. Six lab texts, the maintainer's reader
+(LingQ level 3+), default `Params`, `scripts/lab.py`. Labels are Claude's,
+from reading every sentence; not yet reviewed by the maintainer. Analysis:
+`scripts/gate_report.py`; gender count: `scripts/probe_gender.py`.
+
+**WP0: every gate logged, no output change.** `log_all_gates=true` runs all
+gates on every attempt and stores each verdict in `Attempt.gates`; the
+first failing gate in the usual order still decides. Edits, attempt logs,
+lemma outcomes and edit reports were identical to the default run on all
+six texts. 373 attempts, 52 accepted, 321 rejected. 249 of the 321 fail two
+or more enabled gates; only 72 fail exactly one (`meaning_span` 37,
+`dict_sense` 27, `ngram` 4, `collocation` 3, `meaning` 1). So turning off
+any one gate frees at most a few dozen attempts.
+
+**The current edits (52: 28 delete, 18 synonym, 4 head, 2 cognate).**
+
+| Kind | Good | Wrong | Borderline |
+|---|---|---|---|
+| synonym | 15 | 2 | 1 |
+| delete | 15 | 10 | 3 |
+| head | 3 | 0 | 1 |
+| cognate | 1 | 0 | 1 |
+| all | 34 (65%) | 12 | 6 |
+
+Deletions are the weak spot: 7 of the 10 wrong ones are on Kafka
+(*ungeheueren Ungeziefer* → *Ungeziefer*, *faulen Sohnes*, *anstrengenden
+Beruf*, a broken *im Vergleich zu seinem Umfang Beine*); the others drop a
+fact (*jahrzehntelang*, *bewaffneten*, *verlängerten Hinterleib*) or break
+the German (*Auswahl Stämme*).
+
+**Rejected attempts, stratified sample (56 of 321).**
+
+| First-failing gate | Rejected | Sampled | Good swaps in sample |
+|---|---|---|---|
+| dict_sense | 229 | 15 | 2 |
+| meaning_span | 46 | 15 | 4 |
+| meaning | 35 | 15 | 4 |
+| ngram | 7 | 7 | 1 |
+| collocation | 3 | 3 | 3 |
+| cognate_unconfirmed | 1 | 1 | 0 |
+
+14 of 56 sampled (25%) were good swaps; weighted by each gate's share of
+rejections, about 56 of 321 (17%). Above the plan's 1-in-10 stop rule, so
+gate work isn't dropped outright, but see the gate-off runs.
+
+**One gate off at a time** (all with `log_all_gates`, against the logged
+default run; mean core-coverage gain per text, default +1.02 points):
+
+| Switch off | New edits | Good / wrong / borderline | Edits gone | Gain |
+|---|---|---|---|---|
+| `dict_check` | 22 | 10 / 10 / 2 | 7 (4 good, 3 wrong) | +1.38 |
+| `ngram_check` | 4 | 0 / 4 / 0 | 0 | +1.10 |
+| `collocation_check` | 3 | 3 / 0 / 0 | 1 (good, replaced by a swap) | — |
+| `keep_meaning_adverbs` | 5 new deletions | 0 / 5 / 0 (*vorher* ×2, *fortan*, *insofern*, *langfristig*) | — | — |
+
+The n-gram check and the adverb guard are right every time here. The
+dictionary check is half right: off, it adds *grenzüberschreitend →
+international*, *stilllegen → schließen*, *vorher → früher*, and as many
+wrong ones (*Gattung → Art*, *erzeugen → schaffen*, *Zusammenbruch →
+Einbruch*, *ungeheuer → tief*). The collocation check rejected 3 good swaps
+and nothing else, on 3 cases.
+
+**WP1: the English stem (`en_stem_fix`).** The legacy stem cut a final *e*
+only with a suffix (*merge* / *merg-ed*) and kept doubled consonants
+(*stopp-ed*). Fixed, on both sides. On the six texts: one edit fewer, the
+wrong *steigern → verbessern* (gold sw-16), now rejected because the sense
+check finds "increased" in the sentence; no new edits. `span_near` found
+the right chunk in 3 more attempts, all wrong swaps still caught by the
+dictionary check. The plan's motivating cases are not stem misses: *ferner*
+→ *zudem* fails on an inserted "also" with no gloss of *ferner* in the
+English, and *zusammenlegen → verbinden* is a real sense mismatch. Off by
+default until benchmarked.
+
+**WP10: gender (count only).** 139 candidate occurrences across 58 lemmas
+were dropped for gender. With the article, determiners and attributive
+adjective endings rewritten to the new gender (probe only, not in the
+pipeline), 118 could be rewritten and 2 passed every gate (*Abbildungen →
+Bilder*, *Energiekosten → Kosten*), of which 1 lemma (1 token) wasn't
+already edited another way. The rewrites read as correct German; the
+candidates fail because they mean something else (*Druck → Kompression*,
+*Schuld → Grund*): `dict_sense` fails 100 of 118.
+
+**What it means.** The stage's problem is precision before recall: 12 of
+52 current edits are wrong, most of them deletions, while the best recall
+lever (dictionary check off) buys +0.36 points at half wrong. Gender
+rewriting is worth 1 token. Next: tighten deletions (Kafka first), and
+replace the dictionary check only with a sense signal that beats it on
+these labels; don't build WP10.
