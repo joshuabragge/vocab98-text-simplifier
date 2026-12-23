@@ -43,15 +43,31 @@ CONTRAST_MODIFIERS = {
 _EN_SUFFIXES = ("ations", "ation", "ings", "ing", "ies", "ied", "ed", "es", "ly", "s")
 
 
-def en_stem(word: str) -> str:
-    """Crude English stem, enough to match "contested" with "contest"."""
+def en_stem(word: str, fixed: bool = False) -> str:
+    """Crude English stem, enough to match "contested" with "contest".
+
+    `fixed` (`Params.en_stem_fix`, statistics plan WP1): the legacy stem
+    keeps a base form's final e but cuts it with the suffix (merge / merg-ed,
+    increase / increas-ed) and keeps a doubled consonant (stop / stopp-ed),
+    so the two never match. Fixed: also drop a final e and undouble a final
+    consonant pair, on every word alike (as `cognates.skeleton` does).
+    """
     w = word.lower()
     for suf in ("ies", "ied"):  # denied → deny, studies → study
         if w.endswith(suf) and len(w) > 4:
-            return w[:-3] + "y"
-    for suf in _EN_SUFFIXES:
-        if w.endswith(suf) and len(w) - len(suf) >= 3:
-            return w[: -len(suf)]
+            w = w[:-3] + "y"
+            break
+    else:
+        for suf in _EN_SUFFIXES:
+            if w.endswith(suf) and len(w) - len(suf) >= 3:
+                w = w[: -len(suf)]
+                break
+    if not fixed:
+        return w
+    if len(w) > 3 and w.endswith("e"):
+        w = w[:-1]
+    if len(w) > 3 and w[-1] == w[-2] and w[-1] not in "aeiouy":
+        w = w[:-1]
     return w
 
 
@@ -153,13 +169,13 @@ class Resources:
                 out.append(g)
         return out
 
-    def gloss_stems(self, lemma: str) -> set[str]:
+    def gloss_stems(self, lemma: str, fixed_stem: bool = False) -> set[str]:
         """Content-word stems of every English gloss (phrases split)."""
         out = set()
         for g in self.glosses(lemma):
             for w in re.findall(r"[a-z]+", g.lower()):
                 if len(w) > 2 and w not in ("sth", "the", "and", "one", "someone", "something"):
-                    out.add(en_stem(w))
+                    out.add(en_stem(w, fixed_stem))
         return out
 
     # (suffix, how to rebuild the base): the base must be a real word and

@@ -259,7 +259,8 @@ class Checker:
             return rem, add, 0.0
         return rem, add, self.emb.cosine(rem, add)
 
-    def span_near(self, en_before: str, en_after: str, orig_stems: set[str]) -> tuple[str, str, float]:
+    def span_near(self, en_before: str, en_after: str, orig_stems: set[str],
+                  fixed_stem: bool = False) -> tuple[str, str, float]:
         """Like span(), but only the chunk that holds the edited word.
 
         The translator often rewords other parts of the sentence too, which
@@ -277,7 +278,7 @@ class Checker:
                 return 0.0
             return self.emb.cosine(rem, add)
         for rem, add in chunks:
-            if {en_stem(w) for w in rem.split()} & orig_stems:
+            if {en_stem(w, fixed_stem) for w in rem.split()} & orig_stems:
                 return rem, add, cos(rem, add)
         scored = [(cos(r, a), r, a) for r, a in chunks]
         c, r, a = min(scored)

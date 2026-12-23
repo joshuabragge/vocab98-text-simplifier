@@ -137,6 +137,12 @@ def main() -> None:
             with open(out / f"attempts-{tp.stem}-{rd.name}.jsonl", "w", encoding="utf-8") as f:
                 for a in r.attempts:
                     f.write(json.dumps(a, ensure_ascii=False) + "\n")
+            # machine-readable edit log and lemma outcomes (scripts/gate_report.py compares them)
+            with open(out / f"edits-{tp.stem}-{rd.name}.jsonl", "w", encoding="utf-8") as f:
+                for e in r.edits:
+                    f.write(json.dumps(e, ensure_ascii=False) + "\n")
+            (out / f"outcomes-{tp.stem}-{rd.name}.json").write_text(
+                json.dumps(r.outcomes, ensure_ascii=False, sort_keys=True), encoding="utf-8")
             m = r.metrics
             print(f"{tp.stem:34} {rd.name:7} {pct(m['coverage_before']):>6} → {pct(m['coverage_after']):>6}"
                   f"  edits {sum(m['edits'].values()):3}  glosses {m['glosses_needed_gloss_only']:3} → "

@@ -46,6 +46,8 @@ on** (measured) · **Revisit when**.
 | Synonyms the reader knows (OpenThesaurus), compound heads (§9) | on | `substitute=false`, `compound_heads=false` | ~1 in 7 accepted swaps wrong after the §10 fixes | A context-aware sense model |
 | Dictionary sense check (§9, §12) | `dict_match=exact` | `embedding` | `embedding`: +0–0.4 pts, 4 wrong of 11 new swaps | — |
 | Collocation and trigram fit (§9, §13) | on, `ngram_min_delta=−1.0` | `collocation_check=false`, `ngram_check=false` | Trigram: ~15 of 18 rejections right | A neural LM on device |
+| English stem in the span and sense checks (§33) | off (legacy stem) | `en_stem_fix=true` | Six texts, maintainer: 52 → 51 edits, the one removed is the wrong *steigern → verbessern* (gold sw-16); no new edits; −0.02 pts mean | Default on after `make benchmark` and reading |
+| Log every gate's verdict (§33) | off | `log_all_gates=true` | None on output: edits, attempts and outcomes identical on six texts; one LanguageTool call per attempt | — |
 | Broader nouns from Odenet (§13) | off | `hypernyms=true` | 6 of 7 accepted swaps wrong | — |
 | Frequency swaps (§11) | off | `frequency_swaps=true` | 4 of 5 good; no coverage change by design | Comprehension model (`understand_score`) |
 | Swap to words the reader is learning (§2 D2) | off | `learning_swaps=true` | untested at scale | — |
