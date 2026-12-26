@@ -129,8 +129,9 @@ class Params:
     collocation_min_orig: int = 2
     # Statistics plan WP1: the English stem used to find the edited word's
     # chunk (span_near) and its sense (_dict_reason) matches merge/merged,
-    # increase/increased, stop/stopped. Off = the legacy stem, which doesn't.
-    en_stem_fix: bool = False
+    # increase/increased, stop/stopped. Off = the legacy stem, which doesn't
+    # (on by default since 2026-12-25, design §33).
+    en_stem_fix: bool = True
     # Statistics plan WP0: run every gate on every attempt and log each
     # verdict in Attempt.gates. Decisions don't change (the first failing
     # gate in the usual order still decides); it costs one LanguageTool call
@@ -350,7 +351,7 @@ LEGACY_COGNATES = {"cognate_match": "raw", "cognate_min_len": 5, "cognate_contex
 # Everything as when the frozen regression baselines were made (before §16
 # and §25), for comparisons and the regression tests.
 LEGACY = {"edit_order": "count", "protect_mode": "legacy", "keep_meaning_adverbs": False, "cognate_swaps": "off",
-          "delete_guards": False,
+          "delete_guards": False, "en_stem_fix": False,
           **LEGACY_COGNATES}
 
 
