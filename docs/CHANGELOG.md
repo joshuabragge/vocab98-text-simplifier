@@ -2,6 +2,15 @@
 
 Dated log of what landed. Results and their evidence: `design.md`.
 
+## 2026-12-25
+
+- `benchmark.py --set KEY=VALUE` overrides a pipeline setting for one run.
+  `en_stem_fix` benchmarked off and on (§33), then turned on by default: one
+  edit fewer on the maintainer, a wrong one. `pipeline.LEGACY` keeps the old
+  stem.
+- `scripts/run_all.sh` (the §33 measurement runs) added; it stops at the
+  first failing step and exits 1.
+
 ## 2026-12-23
 
 - Deletion guards (§34), default on: no adverbial-adjective, directional or

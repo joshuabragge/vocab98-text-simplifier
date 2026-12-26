@@ -4,14 +4,15 @@ Snapshot of where things stand. Overwrite it at the end of a session; the
 history lives in `CHANGELOG.md` and `design.md`. Every output-changing
 choice, its switch and its measured cost: `tradeoffs.md`.
 
-*As of 2026-12-23.*
+*As of 2026-12-25.*
 
 ## State
 
 - **Statistics measurement (§33, 2026-12-23):** 52 current edits, 34
   good / 12 wrong / 6 borderline; deletions 15 of 28 good. Rejections: ~17%
   were good swaps (weighted). Dictionary check off: +0.36 pts, half wrong.
-  Gender rewriting would add 1 token. `en_stem_fix` is ready to benchmark.
+  Gender rewriting would add 1 token. `en_stem_fix` is benchmarked (one wrong edit fewer,
+  no good one lost); now on by default.
 
 - **Statistics stage** (`scripts/lab.py`, `pipeline.py`): tuned. Core
   coverage +0.5 to +2 points per text with few errors (§14–16, §25).
@@ -28,7 +29,7 @@ choice, its switch and its measured cost: `tradeoffs.md`.
 ## Next
 
 0. **Statistics (§33):** tighten deletions (6 of 10 wrong ones on Kafka; done in §34);
-   benchmark `en_stem_fix` as a default; a sense signal for the dictionary
+   (`en_stem_fix` done); a sense signal for the dictionary
    check only if it beats the current one on §33's labels. Drop WP10.
 
 Each item is one PR, measured with `make benchmark` (record the run, read

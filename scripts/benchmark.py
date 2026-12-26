@@ -124,10 +124,12 @@ STAT_FIELDS = ["coverage_before", "coverage_after", "coverage_full_before", "cov
                "tokens_counted", "tokens_after", "changed_share", "value_left_unknown", "value_edited"]
 
 
-def statistics(run_id: str, vocab: pathlib.Path | None) -> dict:
+def statistics(run_id: str, vocab: pathlib.Path | None, sets: list[str]) -> dict:
     cmd = [sys.executable, str(ROOT / "scripts" / "lab.py"), "--readers", "B1", "--label", f"bench-{run_id}"]
     if vocab:
         cmd += ["--vocab", str(vocab)]
+    for item in sets:
+        cmd += ["--set", item]
     t = time.time()
     subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True)
     seconds = round(time.time() - t)
@@ -142,13 +144,15 @@ def statistics(run_id: str, vocab: pathlib.Path | None) -> dict:
     return out
 
 
-def on_device(run_id: str, reader: str | None) -> dict:
+def on_device(run_id: str, reader: str | None, sets: list[str]) -> dict:
     out = {}
     for text in STACK_TEXTS:
         dest = ROOT / "data" / "local" / f"bench-{run_id}-{text}"
         cmd = [sys.executable, str(ROOT / "scripts" / "local_pipeline.py"), f"data/texts/{text}.txt", "--out", str(dest)]
         if reader:
             cmd += ["--reader", reader]
+        for item in sets:
+            cmd += ["--set", item]
         subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True)
         s = json.loads((dest / "summary.json").read_text())
         secs = s["seconds"]
@@ -306,9 +310,14 @@ def main() -> None:
     ap.add_argument("--suite", choices=["quick", "standard"], default="standard")
     ap.add_argument("--note", default="", help="what this run measures (e.g. the PR it belongs to)")
     ap.add_argument("--report", action="store_true", help="only regenerate docs/metrics.md")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                    help="override a pipeline.Params setting in the statistics stages, repeatable "
+                    "(counting and gold results always use the defaults)")
     args = ap.parse_args()
     RUNS.mkdir(parents=True, exist_ok=True)
     if not args.report:
+        from lab import parse_set
+
         from vocab98 import paths, pipeline
 
         now = datetime.datetime.now()
@@ -319,14 +328,14 @@ def main() -> None:
         t0 = time.time()
         results: dict = {"counting": counting(["A2", "B1", "B2"] + ([str(vocab)] if vocab else []))}
         if args.suite == "standard":
-            results["statistics"] = statistics(run_id, vocab)
-            results["on_device"] = on_device(run_id, None if vocab else "B1")
+            results["statistics"] = statistics(run_id, vocab, args.set)
+            results["on_device"] = on_device(run_id, None if vocab else "B1", args.set)
             results["gold"] = gold(run_id)
         record = {"run": {"id": run_id, "date": now.isoformat(timespec="seconds"), "suite": args.suite,
                           "note": args.note, "git": g, "seconds": round(time.time() - t0)},
                   "environment": environment(),
                   "params": {k: (list(v) if isinstance(v, tuple) else v)
-                             for k, v in dataclasses.asdict(pipeline.Params()).items()},
+                             for k, v in dataclasses.asdict(pipeline.Params(**parse_set(args.set))).items()},
                   "results": results}
         (RUNS / f"{run_id}.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n")
         print(f"recorded benchmarks/runs/{run_id}.json")

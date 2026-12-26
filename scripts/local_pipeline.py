@@ -69,8 +69,11 @@ def main() -> None:
     ap.add_argument("--exhaustive", action="store_true",
                     help="run the expensive gates on every survivor and pick the best by the full score, "
                          "instead of stopping at the first that passes in (gain, fit) order")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                    help="override a pipeline.Params setting for stage 1 (repeatable: KEY=VALUE)")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    from lab import parse_set
     t_all = time.perf_counter()
 
     with timed("0 load: spaCy, packs, n-grams, dictionaries"):
@@ -103,7 +106,7 @@ def main() -> None:
 
     # -- stage 1: statistics ---------------------------------------------------
     with timed("1 statistics (whole stage)"):
-        r1 = pipeline.run(res, checker, original, reader, pipeline.Params())
+        r1 = pipeline.run(res, checker, original, reader, pipeline.Params(**parse_set(args.set)))
     after1 = r1.paragraphs_after
     m1 = r1.metrics
     print(f"stage 1: core {m1['coverage_before']:.3f} → {m1['coverage_after']:.3f}, "
