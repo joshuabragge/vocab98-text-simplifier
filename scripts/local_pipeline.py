@@ -137,9 +137,10 @@ def main() -> None:
             todo = sorted(((len(w), pi, si, w) for (pi, si, _), w in zip(flat, unc) if w), key=lambda x: -x[0])
         with timed("2a generate paraphrases (CTranslate2, batched)"):
             if params.round_trip_ban:
-                all_cands = pivot.paraphrase_batch([art.sents[pi][si] for _, pi, si in todo], banned=[w for _, _, _, w in todo])
+                all_cands = pivot.paraphrase_batch([art.sents[pi][si] for _, pi, si, _ in todo],
+                                                   banned=[w for _, _, _, w in todo])
             else:
-                all_cands = pivot.paraphrase_batch([art.sents[pi][si] for _, pi, si in todo])
+                all_cands = pivot.paraphrase_batch([art.sents[pi][si] for _, pi, si, _ in todo])
         for (n_cur, pi, si, w), cands in zip(todo, all_cands):
             if coverage >= art.p.target:
                 break
