@@ -132,6 +132,8 @@ class Params:
     # increase/increased, stop/stopped. Off = the legacy stem, which doesn't
     # (on by default since 2026-12-25, design §33).
     en_stem_fix: bool = True
+    # Round-trip stage (local_pipeline.py): suppress each sentence's hard words in the en->de step (CT2 only).
+    round_trip_ban: bool = False
     # Statistics plan WP0: run every gate on every attempt and log each
     # verdict in Attempt.gates. Decisions don't change (the first failing
     # gate in the usual order still decides); it costs one LanguageTool call

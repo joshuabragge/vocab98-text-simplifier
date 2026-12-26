@@ -312,7 +312,8 @@ def main() -> None:
     ap.add_argument("--report", action="store_true", help="only regenerate docs/metrics.md")
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                     help="override a pipeline.Params setting in the statistics stages, repeatable "
-                    "(counting and gold results always use the defaults)")
+                    "(round_trip_ban also reaches the on-device round trip; counting and gold "
+                    "results always use the defaults)")
     args = ap.parse_args()
     RUNS.mkdir(parents=True, exist_ok=True)
     if not args.report:

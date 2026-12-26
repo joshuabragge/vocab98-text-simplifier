@@ -15,6 +15,11 @@ Conversion (scripts/setup_data.sh does it; add --quantization int8 for data/ct2)
     .venv/bin/ct2-transformers-converter --model Helsinki-NLP/opus-mt-de-en \\
         --output_dir data/ct2/opus-mt-de-en --quantization int8
     (same for opus-mt-en-de)
+
+`paraphrase_batch` accepts `banned`: per sentence, a list of German words that
+must not appear in the candidates. Those words (and their capitalized forms)
+are converted to token sequences and suppressed during the en→de step, so the
+model avoids emitting them while it still paraphrases freely otherwise.
 """
 
 from __future__ import annotations
@@ -23,6 +28,19 @@ import os
 import pathlib
 
 from vocab98 import paths
+
+
+def ban_sequences(tok, words: list[str]) -> list[list[str]]:
+    """Token sequences for `suppress_sequences`: each word plus its
+    capitalized form, encoded without special tokens."""
+    out = []
+    for word in words:
+        for variant in (word, word[:1].upper() + word[1:]):
+            ids = tok(text_target=variant, add_special_tokens=False)["input_ids"]
+            seq = tok.convert_ids_to_tokens(ids)
+            if seq and seq not in out:
+                out.append(seq)
+    return out
 
 
 class CT2Pivot:
@@ -40,11 +58,12 @@ class CT2Pivot:
         self.en_de = ctranslate2.Translator(str(root / "opus-mt-en-de"), device="cpu", compute_type=compute_type,
                                             intra_threads=threads)
 
-    def _run(self, translator, tok, texts: list[str], n: int) -> list[list[str]]:
+    def _run(self, translator, tok, texts: list[str], n: int, suppress=None) -> list[list[str]]:
         if not texts:
             return []
         src = [tok.convert_ids_to_tokens(tok.encode(t)) for t in texts]
-        res = translator.translate_batch(src, beam_size=max(4, n), num_hypotheses=n, max_batch_size=32)
+        res = translator.translate_batch(
+            src, beam_size=max(4, n), num_hypotheses=n, max_batch_size=32, suppress_sequences=suppress)
         return [[tok.decode(tok.convert_tokens_to_ids(h), skip_special_tokens=True) for h in r.hypotheses]
                 for r in res]
 
@@ -52,14 +71,21 @@ class CT2Pivot:
         """German → English, 1-best (a fast drop-in for checks.Translator)."""
         return [h[0] for h in self._run(self.de_en, self.tok_de, texts, 1)]
 
-    def paraphrase_batch(self, sentences: list[str], n_en: int = 3, n_de: int = 4) -> list[list[str]]:
+    def paraphrase_batch(self, sentences: list[str], n_en: int = 3, n_de: int = 4,
+                         banned: list[list[str]] | None = None) -> list[list[str]]:
         ens = self._run(self.de_en, self.tok_de, sentences, n_en)
-        flat = [e for es in ens for e in es]
-        des = self._run(self.en_de, self.tok_en, flat, n_de)
+        if banned is None:
+            flat = [e for es in ens for e in es]
+            des = self._run(self.en_de, self.tok_en, flat, n_de)
         out, k = [], 0
-        for s, es in zip(sentences, ens):
-            cands = [d for group in des[k:k + len(es)] for d in group]
-            k += len(es)
+        for i, (s, es) in enumerate(zip(sentences, ens)):
+            if banned is None:
+                cands = [d for group in des[k:k + len(es)] for d in group]
+                k += len(es)
+            else:
+                sup = ban_sequences(self.tok_en, banned[i]) or None
+                des_i = self._run(self.en_de, self.tok_en, es, n_de, suppress=sup)
+                cands = [d for group in des_i for d in group]
             out.append([c for c in dict.fromkeys(cands) if c != s])
         return out
 

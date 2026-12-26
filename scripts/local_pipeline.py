@@ -70,7 +70,7 @@ def main() -> None:
                     help="run the expensive gates on every survivor and pick the best by the full score, "
                          "instead of stopping at the first that passes in (gain, fit) order")
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
-                    help="override a pipeline.Params setting for stage 1 (repeatable: KEY=VALUE)")
+                    help="override stage 1 pipeline.Params settings, plus round_trip_ban for stage 2 (repeatable: KEY=VALUE)")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     from lab import parse_set
@@ -83,6 +83,9 @@ def main() -> None:
         from vocab98.roundtrip import CT2Pivot
         res = resources.load()
         reader = readers.load(res, args.reader)
+    params = pipeline.Params(**parse_set(args.set))
+    if params.round_trip_ban and args.generator == "hf":
+        ap.error("round_trip_ban needs a ct2 generator")
     with timed("0 load: translation models, NLI, Apple Translation"):
         if args.generator == "ct2-int8":
             pivot = CT2Pivot(paths.DATA / "ct2", compute_type="int8")
@@ -106,7 +109,7 @@ def main() -> None:
 
     # -- stage 1: statistics ---------------------------------------------------
     with timed("1 statistics (whole stage)"):
-        r1 = pipeline.run(res, checker, original, reader, pipeline.Params(**parse_set(args.set)))
+        r1 = pipeline.run(res, checker, original, reader, params)
     after1 = r1.paragraphs_after
     m1 = r1.metrics
     print(f"stage 1: core {m1['coverage_before']:.3f} → {m1['coverage_after']:.3f}, "
@@ -131,10 +134,13 @@ def main() -> None:
         with timed("2 find hard sentences"):
             flat = [(pi, si, s) for pi, ss in enumerate(art.sents) for si, s in enumerate(ss)]
             unc = art.uncovered_words_many([s for _, _, s in flat], keep)
-            todo = sorted(((len(w), pi, si) for (pi, si, _), w in zip(flat, unc) if w), key=lambda x: -x[0])
+            todo = sorted(((len(w), pi, si, w) for (pi, si, _), w in zip(flat, unc) if w), key=lambda x: -x[0])
         with timed("2a generate paraphrases (CTranslate2, batched)"):
-            all_cands = pivot.paraphrase_batch([art.sents[pi][si] for _, pi, si in todo])
-        for (n_cur, pi, si), cands in zip(todo, all_cands):
+            if params.round_trip_ban:
+                all_cands = pivot.paraphrase_batch([art.sents[pi][si] for _, pi, si in todo], banned=[w for _, _, _, w in todo])
+            else:
+                all_cands = pivot.paraphrase_batch([art.sents[pi][si] for _, pi, si in todo])
+        for (n_cur, pi, si, w), cands in zip(todo, all_cands):
             if coverage >= art.p.target:
                 break
             cur = art.sents[pi][si]
@@ -235,7 +241,7 @@ def main() -> None:
     (args.out / "review.json").write_text(json.dumps(rev, indent=2, ensure_ascii=False), encoding="utf-8")
     summary = {
         "words": sum(len(p.split()) for p in original),
-        "settings": {"generator": args.generator, "exhaustive": args.exhaustive, "review": args.review},
+        "settings": {"generator": args.generator, "exhaustive": args.exhaustive, "review": args.review, "round_trip_ban": params.round_trip_ban},
         "core": {"start": m1["coverage_before"], "after_statistics": m1["coverage_after"],
                  "after_round_trip": round(d2.coverage(), 4)},
         "full": {"start": m1["coverage_full_before"], "after_statistics": m1["coverage_full_after"],
