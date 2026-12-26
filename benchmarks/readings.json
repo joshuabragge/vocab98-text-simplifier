@@ -7,5 +7,15 @@
   "statistics maintainer": "45 edits: 34 good, 6 wrong, 5 borderline (labels in design.md §33, §34)",
   "DB round trip": "10/13 good; 2 borderline (aufgestellt → gegründet; Eisenbahnverkehrsunternehmen → Eisenbahnunternehmen); 1 wrong (second pass: Sie heißt → Es heißt, for die Gesellschaft)",
   "EW round trip": "2/2"
+ },
+ "2026-12-25-194715-f1a3be5": {
+  "statistics maintainer": "45 edits: 34 good, 6 wrong, 5 borderline (edit logs identical to 2026-12-23)",
+  "DB round trip": "10/13 good; 2 borderline (aufgestellt → gegründet; Eisenbahnverkehrsunternehmen → Eisenbahnunternehmen); 1 wrong (second pass: Sie heißt → Es heißt, for die Gesellschaft)",
+  "EW round trip": "2/2"
+ },
+ "2026-12-25-200109-f1a3be5": {
+  "statistics maintainer": "44 edits: 34 good, 5 wrong, 5 borderline (only change: the wrong steigern → verbessern is gone)",
+  "DB round trip": "10/13 good; 2 borderline (aufgestellt → gegründet; Eisenbahnverkehrsunternehmen → Eisenbahnunternehmen); 1 wrong (second pass: Sie heißt → Es heißt, for die Gesellschaft)",
+  "EW round trip": "2/2"
  }
 }

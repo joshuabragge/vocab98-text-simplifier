@@ -1183,6 +1183,14 @@ dictionary check. The plan's motivating cases are not stem misses: *ferner*
 English, and *zusammenlegen → verbinden* is a real sense mismatch. Off by
 default until benchmarked.
 
+**Benchmarked (2026-12-25),** standard suite, off then on (`benchmark.py
+--set`, runs `2026-12-25-194715-f1a3be5` and `-200109-f1a3be5`). Counting and
+the gold set (24/42 wrong caught, 58/60 good passed) are the same; the gold
+gates don't read the switch. Statistics, mean core coverage: B1 89.88% both
+(36 edits both), maintainer 86.30% → 86.27% (45 → 44 edits, only the wrong
+*steigern → verbessern* gone). On device: Deutsche Bahn 84.08% both,
+Energiewende 80.65% → 80.52%. Times 833 s and 832 s. Still off by default.
+
 **WP10: gender (count only).** 139 candidate occurrences across 58 lemmas
 were dropped for gender. With the article, determiners and attributive
 adjective endings rewritten to the new gender (probe only, not in the
