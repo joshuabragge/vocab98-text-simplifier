@@ -4,7 +4,7 @@ Snapshot of where things stand. Overwrite it at the end of a session; the
 history lives in `CHANGELOG.md` and `design.md`. Every output-changing
 choice, its switch and its measured cost: `tradeoffs.md`.
 
-*As of 2026-12-25.*
+*As of 2026-12-26.*
 
 ## State
 
@@ -14,6 +14,8 @@ choice, its switch and its measured cost: `tradeoffs.md`.
   Gender rewriting would add 1 token. `en_stem_fix` is benchmarked (one wrong edit fewer,
   no good one lost); now on by default.
 
+- **Banning hard words in the round trip (§35):** tried, worse on both
+  articles; `round_trip_ban` stays off.
 - **Statistics stage** (`scripts/lab.py`, `pipeline.py`): tuned. Core
   coverage +0.5 to +2 points per text with few errors (§14–16, §25).
 - **Counting:** cognates are recognised by normalised spelling and

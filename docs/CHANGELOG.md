@@ -2,6 +2,11 @@
 
 Dated log of what landed. Results and their evidence: `design.md`.
 
+## 2026-12-26
+
+- `round_trip_ban` (§35), off by default: banning the hard words in the
+  round trip lowered coverage on both articles and added wrong sentences.
+
 ## 2026-12-25
 
 - `benchmark.py --set KEY=VALUE` overrides a pipeline setting for one run.

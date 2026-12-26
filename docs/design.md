@@ -1263,3 +1263,33 @@ for −0.64 points on Kafka; not done. The simulated B1 reader on the same
 texts: the guards block 7 deletions, 6 wrong and 1 borderline, none good
 (same texts, so not an independent check). Left: 4 wrong deletions that
 need a check of what a modifier contributes, not a word list.
+
+## 35. Banning the hard words on the way back (2026-12-26)
+
+**Idea.** In the round trip, suppress each sentence's uncovered words in the
+en→de step (`round_trip_ban`, CTranslate2 `suppress_sequences`, the word as
+written and capitalised). Off by default. One suppress list per call, so each
+sentence gets its own call.
+
+**Controls.** Per-sentence calls with nothing banned give the same candidates
+as the one batch (94 of 94 sentences). With each sentence's longest word
+banned, candidates containing it: 313 without the ban, 0 with it.
+
+**Result** (standard suite, maintainer, runs `2026-12-26-013141-33b8229` off
+and `-014700-33b8229` on). The off run matches `main`.
+
+| Core coverage after round trip | off | on |
+|---|---|---|
+| Deutsche Bahn | 84.08%, 13 sentences | 83.25%, 10 sentences |
+| Energiewende | 80.52%, 2 sentences | 80.10%, 0 sentences |
+
+Round-trip time: 80 → 138 s and 36 → 95 s. Of the 7 new Deutsche Bahn
+sentences 3 are good, 1 borderline, 3 wrong (read by Claude). *stillgelegt*
+came back as *still gelegt*: the model spells around the ban, and the two
+pieces count as known words.
+
+**Why it loses.** More candidates fail the gates, anchoring most (Deutsche
+Bahn 56 → 103 rejections, Energiewende 101 → 212): forced to avoid a noun,
+the model picks one with no anchor in the source. Not tried: banning one word
+at a time, or lemmas and inflections. The bar (+1 point on either article, at
+most 1 in 10 new sentences wrong) is missed; don't turn it on.

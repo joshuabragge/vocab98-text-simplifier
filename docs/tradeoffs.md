@@ -48,6 +48,7 @@ on** (measured) · **Revisit when**.
 | Dictionary sense check (§9, §12) | `dict_match=exact` | `embedding` | `embedding`: +0–0.4 pts, 4 wrong of 11 new swaps | — |
 | Collocation and trigram fit (§9, §13) | on, `ngram_min_delta=−1.0` | `collocation_check=false`, `ngram_check=false` | Trigram: ~15 of 18 rejections right | A neural LM on device |
 | English stem in the span and sense checks (§33) | on (since 2026-12-25) | `en_stem_fix=false` | Six texts, maintainer: 45 → 44 edits, the one removed is the wrong *steigern → verbessern* (gold sw-16); no new edits; −0.02 pts statistics mean, Energiewende on device 80.65% → 80.52%; B1, gold set and Deutsche Bahn unchanged | A sense check that doesn't depend on English stems |
+| Ban the hard words in the round trip's en→de step (§35) | off | `round_trip_ban=true` | Maintainer: Deutsche Bahn −0.83 pts, Energiewende −0.42 pts; 3 of 7 new sentences wrong | A generator that rephrases around a ban without spelling around it |
 | Log every gate's verdict (§33) | off | `log_all_gates=true` | None on output: edits, attempts and outcomes identical on six texts; one LanguageTool call per attempt | — |
 | Broader nouns from Odenet (§13) | off | `hypernyms=true` | 6 of 7 accepted swaps wrong | — |
 | Frequency swaps (§11) | off | `frequency_swaps=true` | 4 of 5 good; no coverage change by design | Comprehension model (`understand_score`) |

@@ -11,6 +11,8 @@ One row per run, newest first. Core coverage is the share of counted words the r
 
 | Run | Commit | Suite | Note | Start, B1 | Statistics, B1 | Statistics, maintainer | On-device DB | On-device EW | Good on reading | Gold: wrong caught / good passed | Time DB / EW | Hardware |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-26-014700-33b8229 | `33b8229` | standard | round_trip_ban on (experiment) | 89.1% | 89.9% | 86.3% | 81.3% → 83.2%, 10 sent. | 79.0% → 80.1%, 0 sent. | statistics maintainer: 44 edits: 34 good, 5 wrong, 5 borderline (ban does not reach this stage); DB round trip: 10 sentences, 7 new vs off: 3 good, 1 borderline (Hauptversammlung → Generalversammlung), 3 wrong (still gelegt; Vorstand des Regionalverkehrs; ohne Geschäftsbereich); EW round trip: no sentence changed | 24/42 / 58/60 | 182 s / 172 s | Mac mini Apple M2 Pro, 16 GB |
+| 2026-12-26-013141-33b8229 | `33b8229` | standard | round_trip_ban off (default) | 89.1% | 89.9% | 86.3% | 81.3% → 84.1%, 13 sent. | 79.0% → 80.5%, 2 sent. | statistics maintainer: 44 edits: 34 good, 5 wrong, 5 borderline (same as 2026-12-25-202954); DB round trip: 10/13 good; 2 borderline (aufgestellt → gegründet; Eisenbahnverkehrsunternehmen → Eisenbahnunternehmen); 1 wrong (second pass: Sie heißt → Es heißt, for die Gesellschaft); EW round trip: 2/2 | 24/42 / 58/60 | 124 s / 115 s | Mac mini Apple M2 Pro, 16 GB |
 | 2026-12-25-202954-a2c995a | `a2c995a` | standard | en_stem_fix on by default | 89.1% | 89.9% | 86.3% | 81.3% → 84.1%, 13 sent. | 79.0% → 80.5%, 2 sent. | statistics maintainer: 44 edits: 34 good, 5 wrong, 5 borderline (edit logs identical to 2026-12-25-200109); DB round trip: 10/13 good; 2 borderline (aufgestellt → gegründet; Eisenbahnverkehrsunternehmen → Eisenbahnunternehmen); 1 wrong (second pass: Sie heißt → Es heißt, for die Gesellschaft); EW round trip: 2/2 | 24/42 / 58/60 | 121 s / 108 s | Mac mini Apple M2 Pro, 16 GB |
 | 2026-12-25-200109-f1a3be5 | `f1a3be5` | standard | en_stem_fix on (not the default) | 89.1% | 89.9% | 86.3% | 81.3% → 84.1%, 13 sent. | 79.0% → 80.5%, 2 sent. | statistics maintainer: 44 edits: 34 good, 5 wrong, 5 borderline (only change: the wrong steigern → verbessern is gone); DB round trip: 10/13 good; 2 borderline (aufgestellt → gegründet; Eisenbahnverkehrsunternehmen → Eisenbahnunternehmen); 1 wrong (second pass: Sie heißt → Es heißt, for die Gesellschaft); EW round trip: 2/2 | 24/42 / 58/60 | 120 s / 104 s | Mac mini Apple M2 Pro, 16 GB |
 | 2026-12-25-194715-f1a3be5 | `f1a3be5` | standard | en_stem_fix off (default) | 89.1% | 89.9% | 86.3% | 81.3% → 84.1%, 13 sent. | 79.0% → 80.7%, 2 sent. | statistics maintainer: 45 edits: 34 good, 6 wrong, 5 borderline (edit logs identical to 2026-12-23); DB round trip: 10/13 good; 2 borderline (aufgestellt → gegründet; Eisenbahnverkehrsunternehmen → Eisenbahnunternehmen); 1 wrong (second pass: Sie heißt → Es heißt, for die Gesellschaft); EW round trip: 2/2 | 24/42 / 58/60 | 116 s / 102 s | Mac mini Apple M2 Pro, 16 GB |
@@ -26,9 +28,9 @@ One row per run, newest first. Core coverage is the share of counted words the r
 | 2026-12-13-222150-392f357 | `392f357` | standard | gate-anchor-counts | 89.1% | 90.0% | 86.4% | 81.3% → 84.1%, 12 sent. | 79.0% → 80.8%, 4 sent. | — | — | 113 s / 104 s | Mac mini Apple M2 Pro, 16 GB |
 | 2026-12-13-2037-50e8e0b | `50e8e0b` | standard | baseline after §25 (cognates in context, adverb guard, float32 paraphraser) | 89.1% | 90.0% | 86.4% | 81.3% → 84.0%, 11 sent. | 79.0% → 80.8%, 4 sent. | DB round trip: 11/11; EW round trip: 3/4 (Steigerung auf → um) | — | 116 s / 108 s | Mac mini Apple M2 Pro, 16 GB |
 
-## Latest run: 2026-12-25-202954-a2c995a
+## Latest run: 2026-12-26-014700-33b8229
 
-Compared with 2026-12-25-200109-f1a3be5 (same suite). Δ in points of core coverage.
+Compared with 2026-12-26-013141-33b8229 (same suite). Δ in points of core coverage.
 
 **Starting core coverage** (counting rules only)
 
@@ -39,7 +41,7 @@ Compared with 2026-12-25-200109-f1a3be5 (same suite). Δ in points of core cover
 | B2 | 91.0% | 92.4% | 94.2% | 90.2% | 91.6% | 92.2% |
 | maintainer | 86.3% | 97.1% | 84.6% | 81.3% | 79.0% | 84.3% |
 
-**Statistics stage** (353 s for all runs): core coverage before → after, edits, glosses still needed for 98%
+**Statistics stage** (400 s for all runs): core coverage before → after, edits, glosses still needed for 98%
 
 | Reader | Text | Core | Edits | Glosses for 98% | Δ after vs previous |
 |---|---|---|---|---|---|
@@ -60,8 +62,8 @@ Compared with 2026-12-25-200109-f1a3be5 (same suite). Δ in points of core cover
 
 | Text | Start | After statistics | After round trip | Sentences | Total s | Statistics s | Round trip s | Load s |
 |---|---|---|---|---|---|---|---|---|
-| wiki-deutsche_bahn | 81.3% | 81.6% | 84.1% | 13 | 121.3 | 28.2 | 78.6 | 14.3 |
-| wiki-energiewende_in_deutschland | 79.0% | 80.1% | 80.5% | 2 | 107.6 | 57.3 | 35.7 | 14.5 |
+| wiki-deutsche_bahn | 81.3% | 81.6% | 83.2% | 10 | 182.3 | 29.6 | 138.2 | 14.3 |
+| wiki-energiewende_in_deutschland | 79.0% | 80.1% | 80.1% | 0 | 171.7 | 62.6 | 95.0 | 13.8 |
 
 **Environment**
 

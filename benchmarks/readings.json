@@ -22,5 +22,15 @@
   "statistics maintainer": "44 edits: 34 good, 5 wrong, 5 borderline (edit logs identical to 2026-12-25-200109)",
   "DB round trip": "10/13 good; 2 borderline (aufgestellt → gegründet; Eisenbahnverkehrsunternehmen → Eisenbahnunternehmen); 1 wrong (second pass: Sie heißt → Es heißt, for die Gesellschaft)",
   "EW round trip": "2/2"
+ },
+ "2026-12-26-013141-33b8229": {
+  "statistics maintainer": "44 edits: 34 good, 5 wrong, 5 borderline (same as 2026-12-25-202954)",
+  "DB round trip": "10/13 good; 2 borderline (aufgestellt → gegründet; Eisenbahnverkehrsunternehmen → Eisenbahnunternehmen); 1 wrong (second pass: Sie heißt → Es heißt, for die Gesellschaft)",
+  "EW round trip": "2/2"
+ },
+ "2026-12-26-014700-33b8229": {
+  "statistics maintainer": "44 edits: 34 good, 5 wrong, 5 borderline (ban does not reach this stage)",
+  "DB round trip": "10 sentences, 7 new vs off: 3 good, 1 borderline (Hauptversammlung → Generalversammlung), 3 wrong (still gelegt; Vorstand des Regionalverkehrs; ohne Geschäftsbereich)",
+  "EW round trip": "no sentence changed"
  }
 }

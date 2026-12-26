@@ -253,6 +253,7 @@ counting rules does. The ones that matter most:
 | `dict_check`, `dict_match` | on, `exact` | A synonym must share an English gloss with the original's sense |
 | `collocation_check`, `ngram_check`, `ngram_min_delta` | on, on, −1.0 | Corpus-based context fit |
 | `en_stem_fix` | on | English stem that matches *merge*/*merged*, *stop*/*stopped* when finding the edited word's chunk and sense (§33) |
+| `round_trip_ban` | off | On-device round trip: the en→de step may not produce the sentence's hard words (§35: made results worse) |
 | `log_all_gates` | off | Run and log every gate on every attempt (`Attempt.gates`); decisions unchanged (§33) |
 | `chrf_min`, `cos_min`, `span_cos_min` | 55, 0.85, 0.50 | Meaning thresholds (English chrF and embeddings) |
 | `agreement_check` | off | Subject–verb and noun-phrase agreement on every swap (always on for model proposals) |
