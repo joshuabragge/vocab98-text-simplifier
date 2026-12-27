@@ -43,7 +43,7 @@ import pathlib
 import re
 import time
 
-from vocab98 import agreement, checks, pipeline, readers, resources, review
+from vocab98 import agreement, checks, extra_checks, pipeline, readers, resources, review
 from vocab98.article import Article
 from vocab98.ngram import words as lm_words
 
@@ -133,7 +133,13 @@ def gate(answers: list[dict], *, cur: str, orig: str, art: Article, res, keep: s
     cands = []
     for a in answers:
         reps = a.get("replacements", [])
-        for text in (a.get("sentence", ""), apply_replacements(masked, reps)):
+        if args.candidates == "sentence":
+            texts = (a.get("sentence", ""),)
+        elif args.candidates == "replacements":
+            texts = (apply_replacements(masked, reps),)
+        else:
+            texts = (a.get("sentence", ""), apply_replacements(masked, reps))
+        for text in texts:
             cands.append((text, reps))
     n_unknown_cur = len(art.uncovered_words(cur, keep))
     best, seen = None, set()
@@ -177,6 +183,13 @@ def gate(answers: list[dict], *, cur: str, orig: str, art: Article, res, keep: s
             continue
         if agreement.new_agreement_errors(res.nlp, orig, restored):
             funnel["5c agreement"] += 1
+            continue
+        extra = getattr(args, "extra_gates", "") or ""
+        if "form" in extra.split(",") and extra_checks.form_issues(res.nlp, orig, restored):
+            funnel["5d form"] += 1
+            continue
+        if "sense" in extra.split(",") and extra_checks.sense_issues(res, res.nlp, checker.mt.translate([orig])[0], orig, restored):
+            funnel["5e sense"] += 1
             continue
         # 6. n-gram context fit
         fit = res.ngram.compare(lm_words(cur), lm_words(restored)) if res.ngram else 0.0
@@ -222,6 +235,11 @@ def main() -> None:
     ap.add_argument("--ngram-min", type=float, default=-1.0)
     ap.add_argument("--llm", default="apple", help="apple | ollama:<model>")
     ap.add_argument("--phase", choices=("all", "propose", "check"), default="all")
+    ap.add_argument("--candidates", choices=("both", "sentence", "replacements"), default="both",
+                    help="which candidates to check: the model's sentence, apply_replacements(masked, reps) or both")
+    ap.add_argument("--extra-gates", default="",
+                    help="comma-separated extra gates (form, sense) run after the agreement gate")
+
     ap.add_argument("--proposals", type=pathlib.Path,
                     help="proposals file (required unless --phase all)")
     ap.add_argument("--review", action="store_true",
@@ -229,6 +247,10 @@ def main() -> None:
     args = ap.parse_args()
     if args.phase != "all" and args.proposals is None:
         ap.error("--proposals is required unless --phase all")
+    if args.extra_gates:
+        bad = set(args.extra_gates.split(",")) - {"form", "sense"}
+        if bad:
+            ap.error(f"--extra-gates: unknown gate(s) {sorted(bad)}; allowed: form, sense")
     args.out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
 
