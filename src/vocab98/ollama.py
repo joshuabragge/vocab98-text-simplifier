@@ -96,7 +96,8 @@ class OllamaLLM:
 
     def rewrites(self, instructions: str, prompt: str, samples: int) -> list[dict]:
         out = []
-        for n, temp in ((1, None), (samples, 0.8)):
+        rounds = [(1, None)] if samples == 0 else [(1, None), (samples, 0.8)]
+        for n, temp in rounds:
             r = self.request(instructions=instructions, prompt=prompt, mode="rewrite", samples=n, temperature=temp)
             out += r.get("rewrites", [])
         self.answers += len(out)
