@@ -1381,3 +1381,19 @@ current gates miss and rejected 16 good ones: not usable as a gate.
 
 On this 16 GB Mac a 10 GB model leaves single-digit free memory even without
 the checking models.
+
+**First comparison (2026-12-27),** MiniCPM5 15B on top of the defaults, run
+`2026-12-27-144449-27e2a7f`, labels by Claude, unreviewed. core_good /
+wrong changes, out of all changes:
+
+| Variant | Kafka (defaults 87.77%) | Deutsche Bahn (defaults 84.08%) |
+|---|---|---|
+| base | 89.00%, 5 of 15 | 84.76%, 7 of 16 |
+| form check | 89.00%, 3 of 13 | 84.76%, 7 of 16 |
+| replacements only | 88.39%, 4 of 10 | 84.73%, 2 of 9 |
+| first answer only | 88.75%, 3 of 10 | 84.50%, 4 of 9 |
+| form + sense | 88.75%, 2 of 8 | 84.47%, 2 of 7 |
+
+core_good assumes a checker that keeps exactly the good changes. The model
+adds 0.7 to 1.2 points that way; with today's checks about a third of what it
+changes is wrong, so nothing changes by default.

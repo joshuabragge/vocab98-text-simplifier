@@ -1,11 +1,39 @@
 {
+ "0176110331c0b268": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
  "02bf90d9ecee6bd4": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "borderline"
+ },
+ "066e22263bf0f186": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
+ },
+ "08e1703f0a841ffd": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "borderline"
+ },
+ "10296f654e3d80ae": {
   "by": "claude, by reading (unreviewed)",
   "verdict": "borderline"
  },
  "1529446cdb2507aa": {
   "by": "claude, by reading (unreviewed)",
   "verdict": "wrong"
+ },
+ "1554c2b966dc8534": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
+ },
+ "195d265336cab35b": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
+ },
+ "1e968ae939c719bf": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
  },
  "2041ade1f0e9e5af": {
   "by": "claude, by reading (unreviewed)",
@@ -19,7 +47,19 @@
   "by": "claude, by reading (unreviewed)",
   "verdict": "good"
  },
+ "255981df30e2c6eb": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "borderline"
+ },
+ "2c69135091192e7b": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
  "3057a54023d28193": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "32e9d7affc6d27ae": {
   "by": "claude, by reading (unreviewed)",
   "verdict": "wrong"
  },
@@ -35,11 +75,39 @@
   "by": "claude, by reading (unreviewed)",
   "verdict": "wrong"
  },
+ "465b14139a178588": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "borderline"
+ },
+ "475afb86e197f248": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
+ },
+ "534674207539502c": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "5925e8082b0d7aad": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "borderline"
+ },
  "5ad8a4f33e2c3aee": {
   "by": "claude, by reading (unreviewed)",
   "verdict": "borderline"
  },
+ "5c722ab88bb1d6e7": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "60baa55a4b8418cd": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
+ },
  "61e0af6a59a38e8e": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "65c8c13c45173007": {
   "by": "claude, by reading (unreviewed)",
   "verdict": "wrong"
  },
@@ -51,9 +119,21 @@
   "by": "claude, by reading (unreviewed)",
   "verdict": "wrong"
  },
+ "703ffb2472060f29": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
  "786503dd9c68cc3d": {
   "by": "claude, by reading (unreviewed)",
   "verdict": "wrong"
+ },
+ "89c778e0986927f1": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "borderline"
+ },
+ "8d0160d6ecfc54b1": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
  },
  "920bace69ac8706b": {
   "by": "claude, by reading (unreviewed)",
@@ -62,6 +142,14 @@
  "930317fe014d8838": {
   "by": "claude, by reading (unreviewed)",
   "verdict": "wrong"
+ },
+ "96aaf2cec0f69fd4": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "9791dd6a0fc55d70": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
  },
  "9aa1d9394e304445": {
   "by": "claude, by reading (unreviewed)",
@@ -79,7 +167,15 @@
   "by": "claude, by reading (unreviewed)",
   "verdict": "wrong"
  },
+ "a69f405d48ac9d92": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
+ },
  "a6cdc81925ae87c8": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "ac4046ced2e1ee99": {
   "by": "claude, by reading (unreviewed)",
   "verdict": "wrong"
  },
@@ -87,7 +183,19 @@
   "by": "claude, by reading (unreviewed)",
   "verdict": "good"
  },
+ "b3b5a0bf3ae28e51": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "borderline"
+ },
+ "b4a1f40cdd4ebfdb": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
+ },
  "bb522a6f4d05337d": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "bbdf7c550e89557c": {
   "by": "claude, by reading (unreviewed)",
   "verdict": "wrong"
  },
@@ -95,8 +203,52 @@
   "by": "claude, by reading (unreviewed)",
   "verdict": "wrong"
  },
+ "c7772fb2c5b01d1e": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
+ },
+ "d0f37c8213508dd1": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "d200f87c2adbe3e5": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "d29ac25f91461f60": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "borderline"
+ },
+ "e244ec5f8d712af6": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "e67a4f0503a73c7c": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "e7e107a7e0a70a14": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "e9cf2bb5ae6bd613": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "wrong"
+ },
+ "f4a646c9f6755862": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
+ },
+ "f62ec335c3c06530": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "good"
+ },
  "fb26ec78f07c89bb": {
   "by": "claude, by reading (unreviewed)",
   "verdict": "wrong"
+ },
+ "fd553f57578feb02": {
+  "by": "claude, by reading (unreviewed)",
+  "verdict": "borderline"
  }
 }
