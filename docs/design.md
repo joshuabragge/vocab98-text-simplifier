@@ -1263,3 +1263,91 @@ for −0.64 points on Kafka; not done. The simulated B1 reader on the same
 texts: the guards block 7 deletions, 6 wrong and 1 borderline, none good
 (same texts, so not an independent check). Left: 4 wrong deletions that
 need a check of what a modifier contributes, not a word list.
+
+## 35. Banning the hard words on the way back (2026-12-26)
+
+**Idea.** In the round trip, suppress each sentence's uncovered words in the
+en→de step (`round_trip_ban`, CTranslate2 `suppress_sequences`, the word as
+written and capitalised). Off by default. One suppress list per call, so each
+sentence gets its own call. **The code, the setting and the two run files stay
+on branch `experiment/round-trip-ban`; none of it is on `main`.**
+
+**Controls.** Per-sentence calls with nothing banned give the same candidates
+as the one batch (94 of 94 sentences). With each sentence's longest word
+banned, candidates containing it: 313 without the ban, 0 with it.
+
+**Result** (standard suite, maintainer, runs `2026-12-26-013141-33b8229` off
+and `-014700-33b8229` on). The off run matches `main`.
+
+| Core coverage after round trip | off | on |
+|---|---|---|
+| Deutsche Bahn | 84.08%, 13 sentences | 83.25%, 10 sentences |
+| Energiewende | 80.52%, 2 sentences | 80.10%, 0 sentences |
+
+Round-trip time: 80 → 138 s and 36 → 95 s. Of the 7 new Deutsche Bahn
+sentences 3 are good, 1 borderline, 3 wrong (read by Claude). *stillgelegt*
+came back as *still gelegt*: the model spells around the ban, and the two
+pieces count as known words.
+
+**Why it loses.** More candidates fail the gates, anchoring most (Deutsche
+Bahn 56 → 103 rejections, Energiewende 101 → 212): forced to avoid a noun,
+the model picks one with no anchor in the source. Not tried: banning one word
+at a time, or lemmas and inflections. The bar (+1 point on either article, at
+most 1 in 10 new sentences wrong) is missed; don't turn it on.
+
+## 36. Pre-teaching on full-length texts (2026-12-26)
+
+Counting only, no edits: the full raw downloads of the six lab texts, filtered
+as `prepare_texts.py` does but not trimmed (each excerpt is the start of its
+full text, checked). Words ranked as `pipeline.preteach` ranks them (most
+still-uncovered occurrences first). Maintainer's vocabulary. Points of core
+coverage added, excerpt → full text. The script is a throwaway, not in the
+repository.
+
+| Text | Words (full) | +10 words | +25 words | Words to 98% (full) |
+|---|---|---|---|---|
+| Kafka | 19,240 | 2.1 → 0.6 | 4.0 → 1.2 | 946 |
+| Rumpelstilzchen | 978 | 1.3 → 1.2 | 2.9 → 2.8 | 10 |
+| Berliner Mauer | 15,620 | 2.0 → 0.8 | 4.2 → 1.4 | 1,162 |
+| Deutsche Bahn | 4,938 | 2.7 → 1.1 | 5.2 → 2.1 | 502 |
+| Energiewende | 11,207 | 4.6 → 1.4 | 6.5 → 2.4 | 974 |
+| Honigbiene | 7,534 | 2.9 → 0.9 | 5.1 → 1.6 | 637 |
+
+A simulated B1 reader shows the same shape (+10 on the five long texts: 0.7
+to 1.3; words to 98%: 286 to 919).
+
+These use `gloss_once_nouns` (default): a repeated unknown noun already counts
+as covered after its first time, so teaching it buys one token. With the rule
+off, 10 words add 0.7 to 3.5 points on the five long full texts and 2.5 to 8.1
+on their excerpts.
+
+**What it means.** The 1–4 points measured on excerpts don't carry over to
+whole articles and stories. Pre-teaching one text's top 10 or 25 words is a
+small lever there.
+
+## 37. Lumo as the meaning check (2026-12-26)
+
+Measurement only; nothing changed. Proton's Lumo (cloud, through a local
+proxy) saw one before/after sentence pair per request, no labels, one fixed
+prompt ("GOOD only if the meaning is the same and the German is correct"),
+each set twice. **The labels are Claude's, not reviewed by the maintainer.**
+
+| Set | Good let through | Wrong let through | Borderline let through |
+|---|---|---|---|
+| The 22 swaps the dictionary check blocks (§33, check off) | 6 and 8 of 10 | 3 and 3 of 10 | 0 of 2 |
+| 55 other rejected swap attempts | 10 and 13 of 14 | 0 and 0 of 33 | 2 and 3 of 8 |
+
+Verdicts that differed between the two runs: 2 of 22 and 4 of 55. The same
+three wrong swaps passed both times on the first set (*darstellen → zeigen*
+twice, *ferner → zugleich*). The dictionary check blocks all 22; replacing it
+with Lumo would let back 9 to 11 swaps, 3 of them wrong. Not good enough on
+this evidence, and it would leave the device. Per-item verdicts are kept
+locally (`data/labels/judge-lumo-2026-12-26.json`, git-ignored).
+
+## 38. Cheaper meaning signals (reported, not verified)
+
+Word vectors, thesaurus overlap and sentence context were tried as signals in
+place of the dictionary check, and **none beat it**. Reported by an earlier
+cloud session; no numbers, run files or scripts were found on the maintainer's
+Mac or in this repository, so it has not been verified. Measure again before
+relying on it.

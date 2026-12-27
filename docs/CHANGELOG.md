@@ -2,6 +2,18 @@
 
 Dated log of what landed. Results and their evidence: `design.md`.
 
+## 2026-12-26
+
+Results recorded; no code or default changed on `main`.
+
+- Banning hard words in the round trip (§35): worse on both articles. Code on
+  `experiment/round-trip-ban` only.
+- Pre-teaching on full texts (§36): 10 words add 0.6 to 1.4 points, not the
+  1–4 of the excerpts (Rumpelstilzchen, barely longer in full, aside).
+- Lumo as the meaning check (§37): lets 3 of 10 wrong swaps through.
+- Cheaper meaning signals (§38): reported as not beating the dictionary
+  check; unverified.
+
 ## 2026-12-25
 
 - `benchmark.py --set KEY=VALUE` overrides a pipeline setting for one run.
