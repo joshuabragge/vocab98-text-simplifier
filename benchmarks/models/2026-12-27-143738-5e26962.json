@@ -1,0 +1,284 @@
+{
+ "run": {
+  "id": "2026-12-27-143738-5e26962",
+  "date": "2026-12-27T14:38:19",
+  "note": "smoke test",
+  "git": {
+   "commit": "5e26962",
+   "dirty": false
+  },
+  "input": "defaults",
+  "samples": 4,
+  "variants": [
+   {
+    "name": "base",
+    "samples": 4,
+    "candidates": "both",
+    "gates": ""
+   },
+   {
+    "name": "greedy",
+    "samples": 0,
+    "candidates": "both",
+    "gates": ""
+   },
+   {
+    "name": "replacements",
+    "samples": 4,
+    "candidates": "replacements",
+    "gates": ""
+   },
+   {
+    "name": "form",
+    "samples": 4,
+    "candidates": "both",
+    "gates": "form"
+   },
+   {
+    "name": "form-sense",
+    "samples": 4,
+    "candidates": "both",
+    "gates": "form,sense"
+   }
+  ]
+ },
+ "environment": {
+  "hardware": {
+   "machine": "arm64",
+   "cpu": "Apple M2 Pro",
+   "cores": "10",
+   "memory_gb": 16,
+   "model_name": "Mac mini",
+   "model_identifier": "Mac14,12"
+  },
+  "os": "Darwin 26.6.2",
+  "python": "3.12.6",
+  "packages": {
+   "spacy": "3.8.21",
+   "de-core-news-lg": "3.8.0",
+   "torch": "2.15.0",
+   "transformers": "5.27.1",
+   "ctranslate2": "4.9.3",
+   "sentence-transformers": "6.3.0",
+   "numpy": "2.5.5"
+  },
+  "languagetool": "languagetool 6.8",
+  "data": {
+   "frequency_pack": "5bad39dd5feea88e",
+   "morphology": "a2b2e7235b2e8459",
+   "ngram_model": "acb519ce9d05142e",
+   "general_zipf": "fef3fbe51b4cc4ab",
+   "texts": "fdb23ed0e1d4d8a3",
+   "paraphraser_fp32": "8f6496adfc930cbf"
+  }
+ },
+ "models": [
+  {
+   "slug": "ollama_hf.co_bartowski_MiniCPM5-15B-A2.5B-GGUF_Q4_K_M",
+   "spec": "ollama:hf.co/bartowski/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M",
+   "ollama": "hf.co/bartowski/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M              a5c452a4231d    9.8 GB    6 days ago    "
+  }
+ ],
+ "results": {
+  "ollama_hf.co_bartowski_MiniCPM5-15B-A2.5B-GGUF_Q4_K_M": {
+   "base": {
+    "fiction-rumpelstilzchen": {
+     "core": [
+      0.9724,
+      0.976
+     ],
+     "full": [
+      0.9533,
+      0.9568
+     ],
+     "changes": 3,
+     "funnel": {
+      "candidates": 80,
+      "4 no coverage gain": 10,
+      "duplicate": 51,
+      "sentences unchanged": 5,
+      "1 degenerate": 4,
+      "3 facts/roles": 4,
+      "passed": 3,
+      "6 n-gram fit": 3,
+      "5c agreement": 4,
+      "sentences changed": 3,
+      "5a German sanity": 1
+     },
+     "check_seconds": 32,
+     "propose_seconds": 99,
+     "empty_answers": 0,
+     "change_ids": [
+      "3057a54023d28193",
+      "2412a5f3d50f5d24",
+      "3f18c133f4bd1128"
+     ],
+     "judged": {
+      "good": 0,
+      "borderline": 0,
+      "wrong": 3,
+      "unjudged": 0
+     },
+     "core_good": 0.9724
+    }
+   },
+   "greedy": {
+    "fiction-rumpelstilzchen": {
+     "core": [
+      0.9724,
+      0.9736
+     ],
+     "full": [
+      0.9533,
+      0.9544
+     ],
+     "changes": 1,
+     "funnel": {
+      "candidates": 16,
+      "4 no coverage gain": 4,
+      "duplicate": 3,
+      "sentences unchanged": 7,
+      "1 degenerate": 4,
+      "passed": 1,
+      "6 n-gram fit": 3,
+      "sentences changed": 1,
+      "5a German sanity": 1
+     },
+     "check_seconds": 23,
+     "propose_seconds": 99,
+     "empty_answers": 0,
+     "change_ids": [
+      "3057a54023d28193"
+     ],
+     "judged": {
+      "good": 0,
+      "borderline": 0,
+      "wrong": 1,
+      "unjudged": 0
+     },
+     "core_good": 0.9724
+    }
+   },
+   "replacements": {
+    "fiction-rumpelstilzchen": {
+     "core": [
+      0.9724,
+      0.9736
+     ],
+     "full": [
+      0.9533,
+      0.9544
+     ],
+     "changes": 1,
+     "funnel": {
+      "candidates": 40,
+      "4 no coverage gain": 5,
+      "duplicate": 26,
+      "sentences unchanged": 7,
+      "1 degenerate": 4,
+      "3 facts/roles": 1,
+      "6 n-gram fit": 2,
+      "passed": 1,
+      "sentences changed": 1,
+      "5c agreement": 1
+     },
+     "check_seconds": 23,
+     "propose_seconds": 99,
+     "empty_answers": 0,
+     "change_ids": [
+      "2412a5f3d50f5d24"
+     ],
+     "judged": {
+      "good": 0,
+      "borderline": 0,
+      "wrong": 1,
+      "unjudged": 0
+     },
+     "core_good": 0.9724
+    }
+   },
+   "form": {
+    "fiction-rumpelstilzchen": {
+     "core": [
+      0.9724,
+      0.9748
+     ],
+     "full": [
+      0.9533,
+      0.9556
+     ],
+     "changes": 2,
+     "funnel": {
+      "candidates": 80,
+      "4 no coverage gain": 10,
+      "duplicate": 51,
+      "sentences unchanged": 6,
+      "1 degenerate": 4,
+      "3 facts/roles": 4,
+      "passed": 2,
+      "6 n-gram fit": 3,
+      "5c agreement": 4,
+      "sentences changed": 2,
+      "5a German sanity": 1,
+      "5d form": 1
+     },
+     "check_seconds": 28,
+     "propose_seconds": 99,
+     "empty_answers": 0,
+     "change_ids": [
+      "3057a54023d28193",
+      "2412a5f3d50f5d24"
+     ],
+     "judged": {
+      "good": 0,
+      "borderline": 0,
+      "wrong": 2,
+      "unjudged": 0
+     },
+     "core_good": 0.9724
+    }
+   },
+   "form-sense": {
+    "fiction-rumpelstilzchen": {
+     "core": [
+      0.9724,
+      0.9736
+     ],
+     "full": [
+      0.9533,
+      0.9544
+     ],
+     "changes": 1,
+     "funnel": {
+      "candidates": 80,
+      "4 no coverage gain": 10,
+      "duplicate": 51,
+      "sentences unchanged": 7,
+      "1 degenerate": 4,
+      "3 facts/roles": 4,
+      "5e sense": 2,
+      "5c agreement": 4,
+      "5a German sanity": 1,
+      "6 n-gram fit": 2,
+      "passed": 1,
+      "sentences changed": 1,
+      "5d form": 1
+     },
+     "check_seconds": 27,
+     "propose_seconds": 99,
+     "empty_answers": 0,
+     "change_ids": [
+      "2412a5f3d50f5d24"
+     ],
+     "judged": {
+      "good": 0,
+      "borderline": 0,
+      "wrong": 1,
+      "unjudged": 0
+     },
+     "core_good": 0.9724
+    }
+   }
+  }
+ }
+}

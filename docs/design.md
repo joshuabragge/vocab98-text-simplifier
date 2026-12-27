@@ -1351,3 +1351,33 @@ place of the dictionary check, and **none beat it**. Reported by an earlier
 cloud session; no numbers, run files or scripts were found on the maintainer's
 Mac or in this repository, so it has not been verified. Measure again before
 relying on it.
+
+## 39. A repeatable benchmark for local models (2026-12-27)
+
+**Why.** Each model trial so far was run by hand, with different inputs.
+`scripts/model_bench.py` runs any Ollama model (or Apple's) the same way, on
+top of the default pipeline's output (`--input original` for the raw text).
+
+```
+.venv/bin/python scripts/model_bench.py run --model ollama:<name> [--texts ...]   # LanguageTool on :8081
+.venv/bin/python scripts/model_bench.py judge <run>                  # lists changes not judged before
+.venv/bin/python scripts/model_bench.py judge <run> --import <file> --by "<who>"
+.venv/bin/python scripts/model_bench.py report                       # docs/models.md
+```
+
+Proposals are collected with only the model loaded; the model is then
+unloaded and every variant (samples, sentence or replacements, extra checks)
+is checked from the same proposals. `benchmarks/models/*.json` holds numbers
+and ids only; verdicts are kept by id in `benchmarks/model-judgements.json`,
+so a change is read once. The number to compare is **core_good**: coverage
+with only the changes read as good.
+
+**Not covered yet:** the chooser mode (§30, `lab.py --choose`) and a
+one-word proposal mode for Ollama models. The `form` check
+(`extra_checks.py`) was written from MiniCPM5's errors; it flagged none of
+the 110 gold pairs' wrong changes, so treat its score on that model as
+optimistic. The `sense` check caught 10 of the 18 wrong gold changes the
+current gates miss and rejected 16 good ones: not usable as a gate.
+
+On this 16 GB Mac a 10 GB model leaves single-digit free memory even without
+the checking models.
