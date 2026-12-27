@@ -1397,3 +1397,22 @@ wrong changes, out of all changes:
 core_good assumes a checker that keeps exactly the good changes. The model
 adds 0.7 to 1.2 points that way; with today's checks about a third of what it
 changes is wrong, so nothing changes by default.
+
+**Stricter checks, tested on unseen text (2026-12-27),** run
+`2026-12-27-155404-1fe1342`: Berliner Mauer, Energiewende, Honigbiene, which
+MiniCPM5 had not been run on. The two strict variants were fixed beforehand
+from the Kafka and Deutsche Bahn verdicts (form check plus a higher meaning
+threshold). Labels by Claude, unreviewed, read without knowing the variant.
+
+| Variant (three texts) | good | borderline | wrong |
+|---|---|---|---|
+| base (`entail` 0.5) | 7 | 13 | 26 |
+| form, `entail` 0.8 | 7 | 11 | 20 |
+| form, `entail` 0.9 | 7 | 9 | 17 |
+| replacements only, form, 0.8 | 4 | 8 | 13 |
+
+No good change was lost by the stricter threshold. Still more wrong than good
+get through, and the good ones add only 0.1 to 0.5 points per text, so nothing
+changes by default. Also tried on the labelled pairs: MiniCPM5 judging its own
+changes rejected 17 of 19 good ones (useless), and tighter n-gram thresholds
+lost about as many good changes as they caught wrong ones.
