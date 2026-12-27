@@ -28,7 +28,7 @@ def change_id(before, after):
 def parse_variant(text):
     """Parse 'NAME:key=value,...' into a variant dict."""
     name, _, rest = text.partition(":")
-    opts = {"samples": 4, "candidates": "both", "gates": ""}
+    opts = {"samples": 4, "candidates": "both", "gates": "", "entail": 0.5}
     if rest:
         for chunk in rest.split(","):
             key, _, value = chunk.partition("=")
@@ -38,6 +38,7 @@ def parse_variant(text):
         "samples": int(opts["samples"]),
         "candidates": opts["candidates"],
         "gates": ",".join(g for g in opts["gates"].split("+") if g) if opts["gates"] else "",
+        "entail": float(opts["entail"]),
     }
 
 
@@ -57,11 +58,13 @@ def run(cmd, log_path):
 
 
 DEFAULT_VARIANTS = [
-    ("base", 4, "both", ""),
-    ("greedy", 0, "both", ""),
-    ("replacements", 4, "replacements", ""),
-    ("form", 4, "both", "form"),
-    ("form-sense", 4, "both", "form,sense"),
+    {"name": "base", "samples": 4, "candidates": "both", "gates": "", "entail": 0.5},
+    {"name": "greedy", "samples": 0, "candidates": "both", "gates": "", "entail": 0.5},
+    {"name": "replacements", "samples": 4, "candidates": "replacements", "gates": "", "entail": 0.5},
+    {"name": "form", "samples": 4, "candidates": "both", "gates": "form", "entail": 0.5},
+    {"name": "form-sense", "samples": 4, "candidates": "both", "gates": "form,sense", "entail": 0.5},
+    {"name": "strict8", "samples": 4, "candidates": "both", "gates": "form", "entail": 0.8},
+    {"name": "strict9", "samples": 4, "candidates": "both", "gates": "form", "entail": 0.9},
 ]
 
 
@@ -150,6 +153,8 @@ def check_one(spec, text, src, work, v):
         v["candidates"],
         "--extra-gates",
         v["gates"],
+        "--entail-min",
+        str(v.get("entail", 0.5)),
         "--out",
         str(out),
     ]
@@ -173,10 +178,7 @@ def bench(args):
     if args.variant:
         variants = [parse_variant(s) for s in args.variant]
     else:
-        variants = [
-            {"name": n, "samples": s, "candidates": c, "gates": g}
-            for n, s, c, g in DEFAULT_VARIANTS
-        ]
+        variants = [dict(v) for v in DEFAULT_VARIANTS]
     g = git()
     run_id = args.resume or f"{datetime.datetime.now():%Y-%m-%d-%H%M%S}-{g['commit']}"
     work = ROOT / "data" / "local" / "bench-models" / run_id
