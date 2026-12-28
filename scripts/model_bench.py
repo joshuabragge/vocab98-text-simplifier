@@ -174,6 +174,37 @@ def check_one(spec, text, src, work, v):
     }
 
 
+def roundtrip_one(spec, text, work):
+    """Run one roundtrip spec/text; return metrics only."""
+    out = work / slug(spec) / text / "roundtrip"
+    out.mkdir(parents=True, exist_ok=True)
+    if (out / "summary.json").exists():
+        seconds = 0.0
+    else:
+        cmd = [
+            sys.executable,
+            "scripts/local_pipeline.py",
+            str(ROOT / "data" / "texts" / (text + ".txt")),
+            "--out",
+            str(out),
+        ]
+        if spec.startswith("ollama:"):
+            cmd += ["--generator", spec]
+        seconds = run(cmd, out / "run.log")
+    summary = json.loads((out / "summary.json").read_text())
+    accepted = json.loads((out / "accepted.json").read_text())
+    return {
+        "core": [summary["core"]["after_statistics"], summary["core"]["after_round_trip"]],
+        "full": [summary["full"]["after_statistics"], summary["full"]["after_round_trip"]],
+        "changes": len(accepted),
+        "funnel": summary["funnel"],
+        "check_seconds": round(seconds),
+        "propose_seconds": 0,
+        "empty_answers": 0,
+        "change_ids": [change_id(a["before"], a["after"]) for a in accepted],
+    }
+
+
 def bench(args):
     if args.variant:
         variants = [parse_variant(s) for s in args.variant]
@@ -183,6 +214,15 @@ def bench(args):
     run_id = args.resume or f"{datetime.datetime.now():%Y-%m-%d-%H%M%S}-{g['commit']}"
     work = ROOT / "data" / "local" / "bench-models" / run_id
     work.mkdir(parents=True, exist_ok=True)
+    roundtrip = args.mode == "roundtrip"
+    if roundtrip:
+        args.input = "original"  # skip prepare()'s defaults step
+        variants = [{"name": "roundtrip"}]
+        run_input = "statistics"
+        samples = None
+    else:
+        run_input = args.input
+        samples = args.samples
     texts, inputs = prepare(args, work)
     record = {
         "run": {
@@ -190,8 +230,9 @@ def bench(args):
             "date": datetime.datetime.now().isoformat(timespec="seconds"),
             "note": args.note,
             "git": g,
-            "input": args.input,
-            "samples": args.samples,
+            "mode": args.mode,
+            "input": run_input,
+            "samples": samples,
             "variants": variants,
         },
         "environment": environment(),
@@ -201,7 +242,6 @@ def bench(args):
     out_path = ROOT / "benchmarks" / "models" / f"{run_id}.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     for spec in args.model:
-        propose(spec, texts, inputs, work, args.samples)
         record["models"].append(
             {
                 "slug": slug(spec),
@@ -211,6 +251,14 @@ def bench(args):
         )
         s = slug(spec)
         record["results"][s] = {}
+        if roundtrip:
+            record["results"][s]["roundtrip"] = {}
+            for text in texts:
+                print(f"{s}/roundtrip/{text}", flush=True)
+                record["results"][s]["roundtrip"][text] = roundtrip_one(spec, text, work)
+                out_path.write_text(json.dumps(record, indent=1))
+            continue
+        propose(spec, texts, inputs, work, args.samples)
         for v in variants:
             record["results"][s][v["name"]] = {}
             for text in texts:
@@ -269,6 +317,7 @@ def score(run_id):
     path = ROOT / "benchmarks" / "models" / f"{run_id}.json"
     record = json.loads(path.read_text())
     input_defaults = record["run"]["input"] == "defaults"
+    input_stats = record["run"]["input"] == "statistics"
     cache = {}
     for slug_, variants in record["results"].items():
         for variant, texts in variants.items():
@@ -277,7 +326,9 @@ def score(run_id):
                 for cid in entry["change_ids"]:
                     counts[judgements.get(cid, {}).get("verdict", "unjudged")] += 1
                 entry["judged"] = counts
-                if input_defaults:
+                if input_stats:
+                    src = work / slug_ / text / variant / "stats.txt"
+                elif input_defaults:
                     src = work / "defaults" / text / "final.txt"
                 else:
                     src = ROOT / "data" / "texts" / (text + ".txt")
@@ -360,6 +411,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     p_run = sub.add_parser("run")
     p_run.add_argument("--model", action="append", required=True)
+    p_run.add_argument("--mode", choices=["rewrite", "roundtrip"], default="rewrite")
     p_run.add_argument("--texts", nargs="*")
     p_run.add_argument("--input", choices=["defaults", "original"], default="defaults")
     p_run.add_argument("--samples", type=int, default=4)
