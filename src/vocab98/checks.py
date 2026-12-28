@@ -260,7 +260,7 @@ class Checker:
         return rem, add, self.emb.cosine(rem, add)
 
     def span_near(self, en_before: str, en_after: str, orig_stems: set[str],
-                  fixed_stem: bool = False) -> tuple[str, str, float]:
+                  fixed_stem: bool = False, fillers: frozenset[str] = frozenset()) -> tuple[str, str, float]:
         """Like span(), but only the chunk that holds the edited word.
 
         The translator often rewords other parts of the sentence too, which
@@ -271,6 +271,9 @@ class Checker:
         from vocab98.resources import en_stem
 
         chunks = changed_chunks(en_before, en_after)
+        # a chunk that only adds or removes a filler says nothing about the swapped word
+        chunks = [(r, a) for r, a in chunks
+                  if not ((not r or not a) and set((r or a).split()) <= fillers)]
         if not chunks:
             return "", "", 1.0
         def cos(rem: str, add: str) -> float:

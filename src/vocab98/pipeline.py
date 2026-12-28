@@ -8,6 +8,7 @@ No LLM (⑥ is phase 2). Design and results: docs/design.md
 from __future__ import annotations
 
 import collections
+import math
 import re
 from dataclasses import asdict, dataclass
 
@@ -59,6 +60,19 @@ class Params:
     # deletions, no good one lost, −0.15 pts mean.
     delete_guards: bool = True
     max_candidates: int = 10
+    # Experiment: more candidate sources (vocab98.sources), "+"-joined names.
+    # Their words rank below thesaurus synonyms and pass the same gates, plus
+    # the agreement check. Empty = off.
+    extra_sources: str = ""
+    # Experiments, all off by default.
+    span_ignore_fillers: bool = False   # WP1: an inserted article or "also" isn't a mismatch
+    candidate_order: str = "frequency"  # "ngram": rank candidates by how well they read in the slot
+    collocation_measure: str = "count"  # "pmi": reject a swap whose word pair is much weaker (smoothed PMI)
+    collocation_pmi_drop: float = 3.0   # [invented]
+    sense_vectors: bool = False         # WP1/4: corpus vectors may pass a swap the gloss check rejects
+    sense_min_sim: float = 0.45         # [invented]
+    clause_trim: bool = False           # WP7: cut clauses with unknown words, up to trim_max_words
+    acceptance_model: str = ""          # WP3: JSON weights; replaces the dictionary, span, n-gram and collocation gates
     # D2: a synonym the reader is learning (LingQ 3–4 under the known
     # cut-off) ranks after known ones. It adds an encounter, not coverage.
     learning_swaps: bool = False
@@ -825,6 +839,20 @@ def candidates(d: Doc, t: Tok) -> tuple[list[tuple[str, float, bool, str]], str]
             if kind != "synonym":
                 continue   # only words the reader knows: they're what raises coverage
             out.append((w, score - 0.5 + p.w_vec * _vector_sim(res, t.key, w), True, "llm"))
+    if p.extra_sources:
+        from vocab98 import sources
+
+        have = {s.word for s in syns} | {c[0] for c in out}
+        for name in p.extra_sources.split("+"):
+            for rank, w in enumerate(sources.get(name)(d, t)):
+                if (w in have or w == t.key or w.lower() in PREPOSITIONS or not _has_family(res, w, fam)
+                        or w[:1].isupper() != (fam == "NN") or (fam == "VV" and bare_stem_of(t.key, w))):
+                    continue
+                if not d.reader.knows(w, w):
+                    continue   # only words the reader knows raise coverage
+                have.add(w)
+                score = understand_score(d, w)[0] - 0.5 - 0.01 * rank + p.w_vec * _vector_sim(res, t.key, w)
+                out.append((w, score, True, name))
     if not syns and not out:
         return [], "no_synonyms"
     any_family = False
@@ -945,6 +973,9 @@ def _has_sein_aux(d: Doc, t: Tok) -> bool:
 
 # -- ⑤ checks ---------------------------------------------------------------
 
+SOURCE_KINDS = ("odenet", "invdict", "morph", "compound", "pivot", "distrib", "ngramfill")
+SWAP_KINDS = ("synonym", "learning", "frequency", "llm", "cognate", *SOURCE_KINDS)
+
 def check(d: Doc, checker, kind: str, key: str, new: str | None,
           per_sent: dict[int, dict[int, str]], log: list[Attempt]) -> list[Edit] | None:
     """Run the cheap checks on every affected sentence; all must pass."""
@@ -966,14 +997,17 @@ def check(d: Doc, checker, kind: str, key: str, new: str | None,
     en_c = checker.mt.translate(currents)
     en_a = checker.mt.translate(afters)
     edits, ok_all = [], True
-    swap = kind in ("synonym", "learning", "frequency", "llm", "cognate")
+    swap = kind in SWAP_KINDS
     orig_stems = d.res.gloss_stems(key, p.en_stem_fix) if swap else set()
     for i, s in enumerate(sents):
         c, cos = scores[i]
         rem, add, sc = ("", "", None)
         if swap:
             # word level: only the chunk that holds the edited word
-            rem, add, sc = checker.span_near(en_c[i], en_a[i], orig_stems, p.en_stem_fix)
+            fillers = frozenset()
+            if p.span_ignore_fillers:
+                fillers = frozenset({"the", "a", "an"} | ({"also"} if "also" in d.res.glosses(key) else set()))
+            rem, add, sc = checker.span_near(en_c[i], en_a[i], orig_stems, p.en_stem_fix, fillers)
         elif kind == "head":
             rem, add, sc = checker.span(en_c[i], en_a[i])
             if not add and 0 < len(rem.split()) <= p.head_max_dropped_words:
@@ -1009,6 +1043,23 @@ def check(d: Doc, checker, kind: str, key: str, new: str | None,
                 gram = gates["agreement_errors"]
             gates = {k: v for k, v in gates.items()
                      if k not in ("grammar_errors", "agreement_errors", "dict_reason", "dict_info")}
+        elif p.acceptance_model and swap:
+            from vocab98 import acceptance
+
+            if c < chrf_min or cos < cos_min:
+                reason = "meaning"
+            elif not acceptance.accepts(p.acceptance_model, d.res, {
+                    "kind": kind, "key": key, "new": new, "chrf": c, "cos": cos, "span_cos": sc,
+                    "ngram_delta": lm, "dict_ok": not _dict_reason(d, key, new, en_c[i], rem, add, checker, {}),
+                    "collocation_ok": not _collocation_fails(d, s, per_sent[s], key)}):
+                reason = "model"
+            elif (gram := new_grammar_errors(befores[i], afters[i])):
+                reason = "grammar"
+            elif kind in SOURCE_KINDS or p.agreement_check:
+                from vocab98.agreement import new_agreement_errors
+                agr = new_agreement_errors(d.res.nlp, befores[i], afters[i])
+                if agr:
+                    gram, reason = agr, "agreement"
         elif c < chrf_min or cos < cos_min:
             reason = "meaning"
         elif kind == "cognate" and p.cognate_context and not _cognate_confirmed(d, new, en_a[i]):
@@ -1026,7 +1077,7 @@ def check(d: Doc, checker, kind: str, key: str, new: str | None,
             gram = new_grammar_errors(befores[i], afters[i])
             if gram:
                 reason = "grammar"
-            elif kind == "llm" or p.agreement_check or (kind == "delete" and p.delete_guards):
+            elif kind == "llm" or kind in SOURCE_KINDS or p.agreement_check or (kind == "delete" and p.delete_guards):
                 from vocab98.agreement import new_agreement_errors
                 agr = new_agreement_errors(d.res.nlp, befores[i], afters[i])
                 if agr:
@@ -1054,7 +1105,7 @@ def _gate_enabled(p: Params, gate: str, kind: str) -> bool:
     return {"meaning": True, "cognate_unconfirmed": p.cognate_context, "dict_sense": p.dict_check,
             "meaning_span": True, "ngram": p.ngram_check, "collocation": p.collocation_check,
             "grammar": True,
-            "agreement": kind == "llm" or p.agreement_check or (kind == "delete" and p.delete_guards)}[gate]
+            "agreement": kind == "llm" or kind in SOURCE_KINDS or p.agreement_check or (kind == "delete" and p.delete_guards)}[gate]
 
 
 def _all_gates(d: Doc, checker, kind: str, key: str, new: str | None, s: int, changes: dict[int, str],
@@ -1068,7 +1119,7 @@ def _all_gates(d: Doc, checker, kind: str, key: str, new: str | None, s: int, ch
     from vocab98.checks import new_grammar_errors
 
     p = d.params
-    swap = kind in ("synonym", "learning", "frequency", "llm", "cognate")
+    swap = kind in SWAP_KINDS
     g: dict = {"meaning": not (c < chrf_min or cos < cos_min)}
     g["cognate_unconfirmed"] = _cognate_confirmed(d, new, en_after) if kind == "cognate" else None
     info: dict = {}
@@ -1119,6 +1170,13 @@ def _dict_reason(d: Doc, key: str, new: str | None, en_current: str, rem: str, a
             info.update(sim=round(sim, 3), pair=f"{a} ~ {b}")
             if sim >= p.dict_sim_min:
                 return ""
+        if p.sense_vectors:
+            from vocab98.sources.corpus import similarity
+
+            sim = similarity(res, key, new or "")
+            info.update(sim=round(sim, 3), pair="vectors")
+            if sim >= p.sense_min_sim:
+                return ""
         return "dict_sense"
     if not rem and not add:
         return "no_evidence"
@@ -1145,10 +1203,38 @@ def _collocation_fails(d: Doc, s: int, changes: dict[int, str], key: str) -> boo
         pairs.append(((cur(left), old), (cur(left), new.split()[0])))
     if right is not None and right.idx not in changes and cur(right).isalpha():
         pairs.append(((old, cur(right)), (new.split()[-1], cur(right))))
+    if p.collocation_measure == "pmi":
+        return any(res.bigram(a0, b0) >= p.collocation_min_orig
+                   and _pmi(res, a0, b0) - _pmi(res, a1, b1) > p.collocation_pmi_drop
+                   for (a0, b0), (a1, b1) in pairs)
     for (a0, b0), (a1, b1) in pairs:
         if res.bigram(a0, b0) >= p.collocation_min_orig and res.bigram(a1, b1) == 0:
             return True
     return False
+
+
+def _pmi(res: Resources, a: str, b: str) -> float:
+    """Pointwise mutual information of a word pair, add-half smoothed."""
+    lm = res.ngram
+    ca, cb = (lm.count((lm.ids([w.lower()])[0],)) for w in (a, b))
+    return math.log((max(res.bigram(a, b), 0) + 0.5) * lm.total / ((ca + 0.5) * (cb + 0.5)))
+
+
+def _rank_by_ngram(d: Doc, occs: list[Tok], cands: list) -> list:
+    """Best-reading candidate first (mean LM change over the occurrences it fits)."""
+    from vocab98.ngram import words
+
+    def delta(c) -> float:
+        out = []
+        for t in occs:
+            ch, _ = inflect(d, t, c[0])
+            if ch is None:
+                continue
+            x = d.res.ngram.compare(words(d.render_sent(t.sent)), words(d.render_sent(t.sent, extra=ch)))
+            out.append(x or 0.0)
+        return sum(out) / len(out) if out else float("-inf")
+
+    return sorted(cands, key=lambda c: (-delta(c), -c[1], c[0]))
 
 
 def _cognate_confirmed(d: Doc, new: str | None, english: str) -> bool:
@@ -1456,6 +1542,10 @@ def run(res: Resources, checker, paragraphs: list[str], reader: Reader,
     protected = choose_protected(d)
     if params.substitute or params.delete:
         _replace_loop(d, checker, protected, log, outcomes)
+    if params.clause_trim:
+        from vocab98 import clauses
+
+        clauses.cut(d, [res.nlp(p) for p in paragraphs])
     trim: dict = {}
     if params.trim_to_target:
         from vocab98.compress import trim_to_target
@@ -1528,12 +1618,14 @@ def _substitute(d: Doc, checker, key: str, occs: list[Tok], log: list[Attempt]) 
         return why, set()
     chooser = getattr(d, "chooser", None)
     if d.params.llm_choose and chooser is not None:
-        swaps = [c for c in cands if c[3] in ("synonym", "cognate", "learning", "frequency", "llm")]
+        swaps = [c for c in cands if c[3] in SWAP_KINDS]
         if swaps:
             pick = chooser.choose(d.render_sent(occs[0].sent), occs[0].text, [c[0] for c in swaps])
             cands = [c for c in cands if c not in swaps or c[0] == pick]
             if not cands:
                 return "llm_none", set()
+    if d.params.candidate_order == "ngram" and d.res.ngram is not None:
+        cands = _rank_by_ngram(d, occs, cands)
     best: tuple[str, bool, list[Edit]] | None = None
     reasons = collections.Counter()
     for w, _, known, kind in cands:
