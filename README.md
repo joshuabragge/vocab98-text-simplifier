@@ -34,7 +34,8 @@ Rejected  In Deutschland finden im Schnitt täglich …  →  … im Haarschnitt
 <sub>Examples from the Wikipedia article „Deutsche Bahn“ (CC BY-SA 4.0), one real reader's vocabulary.</sub>
 
 **Contents:** [Status](#status) · [How it works](#how-it-works) ·
-[Results](#results) · [Quick start](#quick-start) ·
+[Results](#results) · [What's been tried](#whats-been-tried) ·
+[Quick start](#quick-start) ·
 [Paths](#paths-through-the-pipeline) · [Your vocabulary](#your-vocabulary) ·
 [Parameters](#parameters) · [Benchmarks](#benchmarks) ·
 [Privacy](#privacy) · [Limitations](#limitations) ·
@@ -50,6 +51,14 @@ interfaces change without notice. What's decided and why:
 [docs/design.md](docs/design.md) (the lab notebook) and
 [docs/tradeoffs.md](docs/tradeoffs.md) (every choice, its switch and its
 measured cost).
+
+**Where it stands (2026-12-28).** The default on-device stack takes one
+reader's core coverage from 81.3% to 84.1% on Deutsche Bahn and from 79.0%
+to 80.5% on Energiewende, still far short of 98%. Trials since 2026-12-23
+changed two defaults (deletion guards and an English stem fix, both for
+fewer wrong edits), and none has raised coverage by much. The best of the
+statistics plan's ideas, a learned acceptance score, adds 0.22 points and is
+not switched on. Next steps: [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## How it works
 
@@ -137,22 +146,79 @@ hand review of every change.
 | Statistics only | 81.5% | 6 words | 5/6 | ~1 min | on device |
 | Apple on-device model + gates | 84.4% | 22 sentences | ~17/22 | ~27 min | on device |
 | Round trip + gates | 84.4% | 23 sentences | 20/23 | ~5 min | on device |
-| **Statistics → round trip (the default on-device stack)** | **84.0%** (from 81.3%) | 11 sentences | **11/11** | ~2 min | on device |
+| **Statistics → round trip (the default on-device stack)** | **84.1%** (from 81.3%) | 13 sentences | **10/13** (2 borderline, 1 wrong) | ~2 min | on device |
 | Qwen3 8B (open model, Ollama) + gates | 83.7% | 17 sentences | ~7/17 | ~34 min | on device |
 | Claude Haiku rewrite + review loop | 95.3% | full rewrite | 1 problem left | a few min | cloud |
 
-The default row uses the current counting rules (§25), under which the
-original is at 81.3%; the other rows were measured under the earlier
-cognate rule, which counts about half a point less on this article.
+The default row is the latest standard run (2026-12-25) under the current
+counting rules (§25), under which the original is at 81.3%; its changes were
+read by Claude, not yet reviewed by the maintainer. The other rows were
+measured earlier, under the earlier cognate rule, which counts about half a
+point less on this article.
 
 Reproducible numbers for the current code, with hardware and timings, are
 in [docs/metrics.md](docs/metrics.md).
 
 Reading of it so far: statistics and translation-based paraphrase add
-3–4 points of coverage with very few errors, entirely on the device. Closing
-the rest of the gap takes a stronger generative model, today in the cloud,
-with the same deterministic review around it. Six texts, more numbers and
-every failure case: [docs/design.md](docs/design.md).
+about 3 points of coverage on Deutsche Bahn and 1.5 on Energiewende, entirely
+on the device, with a few wrong changes. Closing the rest of the gap takes a
+stronger generative model, today in the cloud, with the same deterministic
+review around it. Six texts, more numbers and every failure case:
+[docs/design.md](docs/design.md).
+
+## What's been tried
+
+Points are core coverage. § numbers are sections of
+[docs/design.md](docs/design.md). Since 2026-12-23 the edits have been judged
+by Claude's reading, not yet reviewed by the maintainer.
+
+### In the default
+
+| What | Result | § |
+|---|---|---|
+| Cognates counted as known, confirmed in context | +16 words recognised, all correct, against the earlier rule | 25 |
+| Cognate nouns as swap targets | 3 of 3 accepted swaps good (verbs, adjectives, adverbs: 0 of 5, so off) | 29 (code) |
+| Statistics stage, then round-trip translation | the on-device stack above | 22, 23 |
+| Never deleting time, logic, frequency or negation adverbs | blocked 7 deletions, all meaning losses | 25 |
+| Deletion guards | wrong deletions 10 → 4 on six texts, −0.15 points | 34 |
+| English stem fix | one wrong edit fewer, −0.02 points | 33 |
+| Gate fixes: noun counts, number hedges, mood, re-inflected compounds | close holes found in §23–24 | 29 (code) |
+
+### Built or measured, not switched on
+
+| What | Result | § |
+|---|---|---|
+| Learned acceptance score in place of four word gates | +0.22 points; 44 good / 7 wrong edits against 34 / 5 (branch `experiment/plan-ideas`) | 41 |
+| Odenet synonyms + filler rule + PMI collocation score + n-gram ranking | +0.12 points (same branch) | 41 |
+| The other plan ideas (more candidate sources, a word-vector sense signal, n-gram ranking and thresholds) | −0.05 to +0.06 points each (same branch) | 41 |
+| Clause-level cuts | none of 16 new cuts read as good (same branch) | 41 |
+| Cutting sentences to reach the target (`trim_to_target`) | ceiling +0.9 to +2.5 points at a 15% cut | 26 |
+| A small model choosing among vetted swaps (`lab.py --choose`) | no result recorded here | 27 |
+| Stricter meaning threshold and a form check on model rewrites | fewer wrong changes, no good one lost on unseen text; not yet tried on the round trip (branch `experiment/translator-round-trip`) | 39 |
+| Compression before replacing (`compress`) | 30–40% fewer glosses on Wikipedia; breaks stories | 10, 11 |
+| Frequency swaps (`frequency_swaps`) | 4 of 5 good; no coverage change by design | 11 |
+| int8 paraphraser (smaller) | output depends on the batch; 6 of 22 wrong against 1 of 16 | 23 |
+| Embedding dictionary match | 0 to +0.4 points, 4 of 11 new swaps wrong | 12 |
+| Broader nouns (`hypernyms`) | 6 of 7 swaps wrong | 13 |
+
+### Models and other ideas
+
+| What | Result on Deutsche Bahn unless noted | § |
+|---|---|---|
+| Claude Haiku rewrite and review (cloud) | 95.3%; the only path near 98% | 17, 18 |
+| Apple on-device model, sentence rewrites | 84.4%, about 17 of 22 good | 19, 20 |
+| Apple model proposing single words | no gain (1 good of 6) | 21 |
+| Qwen3 8B | 83.7%, about 7 of 17 good | 24 |
+| MiniCPM5 and Gemma 4 E4B rewriting after the defaults | MiniCPM5 +0.7 to 1.2 points counting good changes only; Gemma less; about a third or more of changes wrong | 39 |
+| TranslateGemma and Index-Translate in the round trip | neither better than opus-mt, several times slower | 39 |
+| A newer German–English Opus-MT | none found | 40 |
+| Banning hard words in the round trip | worse on both articles (84.08 → 83.25%, Energiewende 80.52 → 80.10%); branch `experiment/round-trip-ban` | 35 |
+| Lumo as the meaning check (cloud) | lets 3 of 10 wrong swaps through | 37 |
+| Cheaper meaning signals | reported as no better than the dictionary check; not verified | 38 |
+| Pre-teaching 10 words on full-length texts | +0.6 to 1.4 points | 36 |
+| Pre-teaching words chosen from other texts | 10 words add 0.23 points, against 2.52 from the text's own list (excerpts) | 41 |
+| Reader probability model | predicts which words the reader knows better than frequency alone (AUC 0.71 against 0.63); a different count, needs a decision | 41 |
+| Mined multi-word patterns | at most 0.11 points; not built | 41 |
 
 ## Quick start
 
@@ -248,6 +314,8 @@ counting rules does. The ones that matter most:
 | `known_zipf_floor`, `floor_needs_general` | 5.0, on | Very common words (≈ top 900) count as known, if common in news *and* general German |
 | `gloss_once_nouns` | on | A repeated unknown noun is glossed once, then counts as covered |
 | `delete`, `substitute`, `compound_heads` | on | The three statistical edit kinds |
+| `cognate_swaps` | `nouns` | Allow an unknown cognate noun as a synonym (`all`, `off`) |
+| `trim_to_target` | off | After the edits, cut list-like sentences to reach the target, at most 15% of words; never for stories (§26) |
 | `keep_meaning_adverbs` | on | Never delete time, logic, frequency or negation adverbs (*vorher*, *insofern*, *langfristig*) |
 | `delete_guards` | on | Never delete an adverbial adjective, a directional adverb, a duration, the focus of *was für*, or a split extended attribute; agreement check on deletions (§34) |
 | `dict_check`, `dict_match` | on, `exact` | A synonym must share an English gloss with the original's sense |
@@ -299,13 +367,14 @@ address, or if a vocabulary file is ever committed.
 - **98% by count isn't 98% felt.** Coverage is a proxy for
   comprehension; only reading the output tells.
 - **Small evidence base:** six texts, one real reader and simulated ones;
-  the gate thresholds were tuned on two articles. A gold set across more
-  texts is the next step (`docs/HANDOFF.md`).
-- **On device, the gap stays large:** statistics and paraphrase add 3–4
-  points; reaching 98% from the mid-80s has so far needed a cloud model.
+  the gate thresholds were tuned on two articles. The gold set of labelled
+  changes (110 pairs) is mostly from those same two.
+- **On device, the gap stays large:** statistics and paraphrase add about
+  1.5 to 3 points; reaching 98% from the mid-80s has so far needed a cloud
+  model.
 - **Checks have known holes:** preposition valency (*Steigerung auf* →
-  *um*), mood changes, hedges next to numbers. Listed with fixes in
-  [docs/tradeoffs.md](docs/tradeoffs.md).
+  *um*), relation changes (*nach* → *laut*), agreement the parser can't see.
+  Listed with fixes in [docs/tradeoffs.md](docs/tradeoffs.md).
 - **LanguageTool is a Java server**, the slowest check and not available on
   iOS.
 - **Rewrites are derivative works** of their source texts; keep them local

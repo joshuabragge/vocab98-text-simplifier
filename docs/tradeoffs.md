@@ -54,8 +54,8 @@ on** (measured) · **Revisit when**.
 | Swap to words the reader is learning (§2 D2) | off | `learning_swaps=true` | untested at scale | — |
 | Model-proposed words (§21) | off | `lab.py --llm apple` | No gain (1 good of 6 accepted) | A better on-device model |
 | Compression before replacing (§10–11) | off; never for stories | `compress=true` | 30–40% fewer glosses on Wikipedia; breaks stories | Summary mode as a product feature |
-| Cognate synonyms as swap targets | not built | — | — | After §25 settles (*Auseinandersetzung* → *Konflikt*) |
-| Trim sentences to the target (§26) | not built | — | Capped at 15% of words: +0.9 to +2.5 pts, 9–18% of importance lost; can't reach 98% alone (needs 47–91% cut) | As a last-mile finisher after the edits |
+| Cognate synonyms as swap targets (§29) | `cognate_swaps=nouns` | `all`, `off` | Nouns: 3 of 3 accepted swaps good; verbs, adjectives, adverbs: 0 of 5 | More labelled swaps |
+| Trim sentences to the target (§26) | off | `trim_to_target=true` | Built, list-like sentences only (`trim_only_lists`), at most 15% of words. The §26 ceiling (+0.9 to +2.5 pts, 9–18% of importance lost) had no such limit; no run with it is recorded here | As a last-mile finisher after the edits |
 
 ## 4. The round trip (on-device paraphrase)
 
@@ -77,21 +77,36 @@ on** (measured) · **Revisit when**.
 | Apple on-device model, sentence gates (§20) | 84.4%, ~17/22 good, ~23 min | Gates hold; supply is the limit |
 | Qwen3 8B, sentence gates (§24) | 83.7%, ~7/17 good, 34 min | Worse German than Apple's model here |
 | Claude Haiku + review loop (§17–18) | 95.3%, 1 problem left | Only path near 98%; cloud |
-| Model chooses among vetted candidates, constrained output (§27) | Not built | Next model experiment: plays to a small model's strength |
+| Model chooses among vetted candidates, constrained output (§27) | Built (`lab.py --choose`), off | No result recorded in this notebook: measure it |
+| MiniCPM5, Gemma 4 E4B rewriting after the defaults (§39) | MiniCPM5 +0.7 to 1.2 pts counting good changes only, Gemma less; about a third or more of changes wrong | Not adopted |
+| TranslateGemma, Index-Translate in the round trip (§39) | Neither better than opus-mt overall, several times slower | Not adopted |
 | Prompting and decoding best practice: field order, few-shot, Qwen's sampling, Q8 (§27) | Partly done | Redo before comparing models again |
-| Models picked for German (Llama 3.1, Gemma 3, EuroLLM, Teuken) (§27) | Not run | Model choice matters more than size here |
+| Models picked for German (Llama 3.1, EuroLLM, Teuken) (§27) | Not run | Model choice matters more than size here |
 
-## 6. Known gate gaps (open)
+## 6. Known gate gaps
 
 Each let a wrong sentence through in §23–24. Fixing one changes output, so
-each gets its own measurement.
+each gets its own measurement. Rows marked *fixed* are in the code (§29).
 
 | Gap | Example | Cheapest fix |
 |---|---|---|
-| Anchoring checks presence, not count | DB Regio (Personen**nah**verkehr) → (Personen**fern**verkehr), the word already in the sentence | Count noun occurrences |
-| Non-existent inflected forms pass German sanity | *Gesamtbetriebsrate*, *Anteilige* | Check the form against the morph table |
+| *Fixed:* anchoring checked presence, not count | DB Regio (Personen**nah**verkehr) → (Personen**fern**verkehr), the word already in the sentence | Nouns are counted by occurrence |
+| *Partly fixed:* non-existent inflected forms pass German sanity | *Anteilige* (re-inflected compounds like *Gesamtbetriebsrate* are now caught) | Check the form against the morph table |
 | Verb–preposition valency | *reduziert … in den Stromsektor*; *Steigerung auf* → *um* | Verb/noun + preposition counts from the corpus |
-| Relation and hedge changes pass NLI | *nach* → *laut*; *bis ca. 2030* → *bis 2030* | Treat *ca./rund/etwa* as part of a number; ranking prepositions as roles |
-| Mood changes pass every gate | *Waren … gehandelt worden* (had been) → *Wären* (counterfactual) | Compare verb mood (spaCy morph `Mood=Sub`) before and after |
+| Relation changes pass NLI (number hedges *fixed*) | *nach* → *laut* (*bis ca. 2030* → *bis 2030* is now rejected) | Ranking prepositions as roles |
+| *Fixed:* mood changes passed every gate | *Waren … gehandelt worden* (had been) → *Wären* (counterfactual) | Verb mood is compared before and after |
 | Agreement the parser can't see | *Die Reisende gaben … bei*, *ein vom Bund gehörig* | Morph-table agreement for nominalised adjectives and participles |
 | Grammar checker is a Java server | 26 s per article, no iOS | Port the rules we use (§23) |
+
+## 7. Measured on a branch, not on `main`
+
+The switches below don't exist on `main`; all are off on their branches.
+Labels are Claude's, not reviewed by the maintainer.
+
+| Switch | Branch | Result | § |
+|---|---|---|---|
+| `acceptance_model` | `experiment/plan-ideas` | +0.22 pts; 44 good / 8 borderline / 7 wrong edits against 34 / 5 / 5. Needs held-out texts | 41 |
+| `extra_sources=odenet`, `span_ignore_fillers`, `collocation_measure=pmi`, `candidate_order=ngram` | `experiment/plan-ideas` | Together +0.12 pts, one wrong change fewer | 41 |
+| Other `extra_sources`, `sense_vectors`, n-gram thresholds, `clause_trim` | `experiment/plan-ideas` | −0.05 to +0.06 pts each; clause cuts never good | 41 |
+| Stricter meaning threshold and form check | `experiment/translator-round-trip` | On model rewrites: fewer wrong changes, no good one lost. Not tried on the round trip | 39 |
+| `round_trip_ban` | `experiment/round-trip-ban` | Worse on both articles; don't turn on | 35 |
