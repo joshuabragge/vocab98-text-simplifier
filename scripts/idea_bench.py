@@ -81,14 +81,16 @@ def run(args) -> None:
     out.mkdir(parents=True)
     for spec in args.variant:
         name, sets = parse_variant(spec)
-        params = pipeline.Params(**sets)
         for tp in texts():
+            # "{text}" in a value: a per-text file (leave-one-text-out weights)
+            own = {k: v.replace("{text}", tp.stem) if isinstance(v, str) else v for k, v in sets.items()}
+            params = pipeline.Params(**own)
             t0 = time.time()
             r = pipeline.run(res, checker, paragraphs(tp), reader, params)
             stem = f"{name}--{tp.stem}"
             dump(out / f"edits--{stem}.jsonl", [{**e, "id": change_id(tp.stem, e)} for e in r.edits])
             dump(out / f"attempts--{stem}.jsonl", r.attempts)
-            m = {"variant": name, "text": tp.stem, "sets": sets, "before": r.metrics["coverage_before"],
+            m = {"variant": name, "text": tp.stem, "sets": own, "before": r.metrics["coverage_before"],
                  "after": r.metrics["coverage_after"], "outcomes": r.metrics["lemma_outcomes"],
                  "seconds": round(time.time() - t0)}
             (out / f"metrics--{stem}.json").write_text(json.dumps(m), encoding="utf-8")

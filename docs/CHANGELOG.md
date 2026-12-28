@@ -2,6 +2,15 @@
 
 Dated log of what landed. Results and their evidence: `design.md`.
 
+## 2026-12-28
+
+On branch `experiment/plan-ideas`; no default changed, nothing merged.
+
+- The statistics plan's untested ideas benchmarked (design.md §41). Best: a
+  learned acceptance score, +0.22 points counting good changes only (13 new
+  good, 3 wrong). Four small switches together: +0.12. Clause cuts: no good
+  cut.
+
 ## 2026-12-27
 
 Results recorded; no code or default changed on `main`.

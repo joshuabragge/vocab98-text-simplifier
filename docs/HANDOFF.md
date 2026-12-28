@@ -32,35 +32,15 @@ choice, its switch and its measured cost: `tradeoffs.md`.
 
 ## Next
 
-The maintainer wants the untested plan ideas benchmarked before a stricter
-meaning check.
-
 0. **Statistics:** deletions still hold wrong edits; a sense signal for the
    dictionary check only if it beats the current one on §33's labels.
 
-### Plan ideas not yet benchmarked
+### Plan ideas
 
-From the statistics plan (`docs/plans/statistics-leapfrog.md`, open PR #1,
-not merged). Done: WP0, the WP1 stem fix, deletion guards; WP10 was measured
-and dropped.
-
-- **WP1, rest:** don't score an inserted article or "also" as a mismatch
-  (`span_near`); a context-based sense score in place of gloss overlap (see
-  §37, §38 for what didn't work); rank by and recalibrate the n-gram score;
-  a smoothed association score for the collocation check.
-- **WP2:** more candidates: Odenet synonyms, inverted WikDict, morphological
-  relatives, compound recombination.
-- **WP3:** a learned acceptance score (needs a few hundred labels).
-- **WP4:** a distributional model from the Leipzig data; n-gram fill-in.
-- **WP5:** word-level translation pivot as a candidate source.
-- **WP6:** a reader probability model (needs a decision on the metric).
-- **WP7:** clause-level trimming; mined multi-word patterns.
-- **WP8:** choose edits and pre-teach words by expected use across texts
-  (only single-text pre-teaching is measured, §36).
-- **WP9:** held-out texts and readers; maintainer review of the labels.
-
-Each item is one PR, measured with `make benchmark` (record the run, read
-the changes, add the verdicts) and listed in `tradeoffs.md`.
+All benchmarked 2026-12-28 on `experiment/plan-ideas` (design.md §41), none
+switched on. Open: held-out texts and a maintainer review of the labels, then
+decide on the learned score; the stricter meaning check (§39); whether
+expected coverage is a metric (§41, plan §7).
 
 1. **Gate gaps** (`tradeoffs.md` §6), one PR each: noun counts in
    anchoring; inflected forms against the morph table; verb/noun–preposition

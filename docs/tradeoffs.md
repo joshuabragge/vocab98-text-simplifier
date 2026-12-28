@@ -95,3 +95,18 @@ each gets its own measurement.
 | Mood changes pass every gate | *Waren … gehandelt worden* (had been) → *Wären* (counterfactual) | Compare verb mood (spaCy morph `Mood=Sub`) before and after |
 | Agreement the parser can't see | *Die Reisende gaben … bei*, *ein vom Bund gehörig* | Morph-table agreement for nominalised adjectives and participles |
 | Grammar checker is a Java server | 26 s per article, no iOS | Port the rules we use (§23) |
+
+## Experimental switches (branch `experiment/plan-ideas`, all off)
+
+Measured impact and caveats: design.md §41. Revisit each when the labels are
+reviewed or there are held-out texts.
+
+| Switch | Off | Measured gain on, points (new wrong) |
+|---|---|---|
+| `acceptance_model` | `""` | +0.22 (3) |
+| `extra_sources` | `""` | odenet +0.04 (0), pivot +0.06 (4), invdict +0.04 (8), distrib +0.03 (6), ngramfill −0.05 (2), morph 0, compound 0 |
+| `span_ignore_fillers` | `false` | +0.03 (0) |
+| `collocation_measure` | `count` | `pmi` +0.05 (0); `collocation_pmi_drop` 3.0 |
+| `sense_vectors` | `false` | +0.05 (9); `sense_min_sim` 0.45 |
+| `candidate_order` | `frequency` | `ngram` 0 (0) |
+| `clause_trim` | `false` | 0 (10) |

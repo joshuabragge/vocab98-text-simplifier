@@ -1473,6 +1473,75 @@ hypernyms, gloss embeddings, frequency swaps, cognates, sentence trimming,
 single-text pre-teaching (§9–31, §36); and the stricter meaning check (§39),
 kept for later.
 
+### Results
+
+Points of core coverage over the current defaults (mean of six texts),
+counting only changes read as good. Defaults: 86.08% on that count, 44
+edits, 34 good / 5 borderline / 5 wrong. New = changes the defaults don't
+make. Numbers: `benchmarks/ideas/2026-12-28.jsonl`.
+
+| Idea | Switch | Gain | New good / borderline / wrong | Good edits lost |
+|---|---|---|---|---|
+| **Learned acceptance score** (WP3) | `acceptance_model` | **+0.22** | 13 / 3 / 3 | 3 |
+| Word-level translation (WP5) | `extra_sources=pivot` | +0.06 | 4 / 2 / 4 | 0 |
+| Smoothed collocation score (WP1) | `collocation_measure=pmi` | +0.05 | 3 / 0 / 0 | 1 |
+| Corpus-vector sense signal (WP1, WP4) | `sense_vectors` | +0.05 | 4 / 0 / 9 | 2 |
+| Odenet synonyms (WP2) | `extra_sources=odenet` | +0.04 | 3 / 0 / 0 | 0 |
+| Inverted WikDict (WP2) | `extra_sources=invdict` | +0.04 | 3 / 1 / 8 | 1 |
+| Inserted article or "also" ignored (WP1) | `span_ignore_fillers` | +0.03 | 1 / 0 / 0 | 0 |
+| Distributional thesaurus (WP4) | `extra_sources=distrib` | +0.03 | 4 / 2 / 6 | 2 |
+| Morphological relatives (WP2) | `extra_sources=morph` | 0 | none | 0 |
+| Compound recombination (WP2) | `extra_sources=compound` | 0 | none | 0 |
+| Rank candidates by n-gram (WP1) | `candidate_order=ngram` | 0 | 2 / 0 / 0 | 2 |
+| n-gram threshold −2.0 (WP1) | `ngram_min_delta` | 0 | 0 / 0 / 1 | 0 |
+| n-gram threshold −0.5 (WP1) | `ngram_min_delta` | −0.05 | none | 2 |
+| n-gram fill-in (WP4) | `extra_sources=ngramfill` | −0.05 | 1 / 3 / 2 | 3 |
+| Clause-level cuts (WP7) | `clause_trim` | 0 | 0 / 6 / 10 | 0 |
+
+Two combinations of the above (not the learned score):
+
+| Combination | Gain | All edits good / borderline / wrong |
+|---|---|---|
+| Odenet + fillers + PMI + n-gram ranking | +0.12 | 40 / 5 / 4 |
+| the same + word-level translation | +0.12 | 40 / 6 / 8 |
+
+**Reading.**
+
+- **The learned score is the one idea worth carrying on.** It replaces the
+  dictionary, span, n-gram and collocation gates with one logistic score on
+  the same features (sentence meaning, grammar and agreement checks stay).
+  All edits: 44 good / 8 borderline / 7 wrong, against 34 / 5 / 5, with a
+  gain on five of six texts (the sixth has no edits either way).
+- **The clean small fixes stack** to +0.12 with one wrong change fewer than
+  the defaults: Odenet, the filler rule, the PMI collocation score and n-gram
+  ranking.
+- **New sources mostly feed the dictionary gate rejections.** Accepted /
+  attempted: Odenet 3 / 133, inverted WikDict 12 / 199, word-level
+  translation 10 / 901, distributional 12 / 2,777, fill-in 6 / 3,057,
+  morphology 0 / 12, compound 0 / 0. The corpus sources are also slow (six
+  texts took 40 minutes for the distributional one).
+- **Clause cuts should stay off.** Not one of 16 new cuts read as good: they
+  drop roles, reasons and story detail.
+- **Against the current defaults none of this closes the gap:** the best is
+  +0.22 points, with texts 1 to 18 points short of 98%.
+
+**The learned score, as measured.** One model per text, trained on the other
+five (`scripts/train_acceptance.py`), 296 labelled attempts, threshold at
+75% precision on the training texts. On the labelled attempts it keeps 36
+good and 14 wrong where the hand gates keep 27 and 19. Caveats: every label
+is one reading by Claude, unreviewed, by the reader of its own output; the
+texts are the same six everything was tuned on (only the weights are held
+out); features and threshold rule were set once and not tuned, but not on an
+untouched set either. The plan asks for held-out texts before trusting it.
+
+**Limits of all rows.** Six texts, one reader; differences of a few
+hundredths of a point are one or two words. Variants were run once each.
+The new sources were checked for repeatability only on small inputs (the
+translation alternatives twice on one sentence, the word vectors on a toy
+corpus), not alone against batched on the lab texts.
+
+Not merged and not switched on. The stricter meaning check is still to do.
+
 ### Pre-teaching by use in other texts (WP8)
 
 `scripts/preteach_heldout.py`: choose the words from the *other five* texts.
