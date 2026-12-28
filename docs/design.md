@@ -1107,6 +1107,13 @@ first (all to be measured with `make benchmark` plus a reading):
 Items 1–4 are cheap and independent: one PR each, benchmarked before and
 after.
 
+## 28–32. Not in this notebook
+
+This work was done before the public release (2026-12-14, see
+`CHANGELOG.md`) and its write-ups were not carried over. Code comments still
+cite it: §29 gate fixes and cognate swaps, §30 the model chooser, §31 trim to
+target, §32 the gold set.
+
 ## 33. Statistics stage: measured before changing the gates (2026-12-23)
 
 Plan: `docs/plans/statistics-leapfrog.md` (PR #1), steps WP0, WP1 (the

@@ -2,6 +2,18 @@
 
 Dated log of what landed. Results and their evidence: `design.md`.
 
+## 2026-12-28
+
+Docs only; no code or default changed.
+
+- The statistics plan's untested ideas benchmarked and recorded (§41): a
+  learned acceptance score adds 0.22 points and a set of small fixes 0.12;
+  the rest add almost nothing and clause cuts are never good. Code on
+  `experiment/plan-ideas`.
+- README, handoff and trade-off ledger brought up to date: what has been
+  tried, the latest benchmark reading (10 of 13 good on Deutsche Bahn), and
+  features already built that were still listed as to do.
+
 ## 2026-12-27
 
 Results recorded; no code or default changed on `main`.

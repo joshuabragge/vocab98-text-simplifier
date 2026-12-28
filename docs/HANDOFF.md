@@ -4,7 +4,7 @@ Snapshot of where things stand. Overwrite it at the end of a session; the
 history lives in `CHANGELOG.md` and `design.md`. Every output-changing
 choice, its switch and its measured cost: `tradeoffs.md`.
 
-*As of 2026-12-27.*
+*As of 2026-12-28.*
 
 ## State
 
@@ -29,55 +29,43 @@ choice, its switch and its measured cost: `tradeoffs.md`.
   on `experiment/round-trip-ban`); Lumo as the meaning check (§37); cheaper
   meaning signals (§38, unverified). Pre-teaching buys little on full texts
   (§36).
+- **Plan ideas (§41, code on `experiment/plan-ideas`):** all the unmeasured
+  ideas of `docs/plans/statistics-leapfrog.md` (open PR #1, not merged) were
+  benchmarked. Best: a learned acceptance score, +0.22 points (44 good / 7
+  wrong edits against 34 / 5). Small clean fixes together: +0.12. None is
+  switched on. Labels are Claude's, unreviewed.
 
 ## Next
 
-The maintainer wants the untested plan ideas benchmarked before a stricter
-meaning check.
+The maintainer wanted the untested plan ideas benchmarked before a stricter
+meaning check. That is done (§41).
 
-0. **Statistics:** deletions still hold wrong edits; a sense signal for the
+1. **Stricter meaning check:** a higher meaning threshold plus the form
+   check, tried on the round trip (§39).
+2. **Learned acceptance score (suggested, not decided):** test it on texts
+   and a reader it was not tuned on, with the maintainer reviewing the labels
+   (§41, plan WP9).
+3. **Statistics:** deletions still hold wrong edits; a sense signal for the
    dictionary check only if it beats the current one on §33's labels.
-
-### Plan ideas not yet benchmarked
-
-From the statistics plan (`docs/plans/statistics-leapfrog.md`, open PR #1,
-not merged). Done: WP0, the WP1 stem fix, deletion guards; WP10 was measured
-and dropped.
-
-- **WP1, rest:** don't score an inserted article or "also" as a mismatch
-  (`span_near`); a context-based sense score in place of gloss overlap (see
-  §37, §38 for what didn't work); rank by and recalibrate the n-gram score;
-  a smoothed association score for the collocation check.
-- **WP2:** more candidates: Odenet synonyms, inverted WikDict, morphological
-  relatives, compound recombination.
-- **WP3:** a learned acceptance score (needs a few hundred labels).
-- **WP4:** a distributional model from the Leipzig data; n-gram fill-in.
-- **WP5:** word-level translation pivot as a candidate source.
-- **WP6:** a reader probability model (needs a decision on the metric).
-- **WP7:** clause-level trimming; mined multi-word patterns.
-- **WP8:** choose edits and pre-teach words by expected use across texts
-  (only single-text pre-teaching is measured, §36).
-- **WP9:** held-out texts and readers; maintainer review of the labels.
-
-Each item is one PR, measured with `make benchmark` (record the run, read
-the changes, add the verdicts) and listed in `tradeoffs.md`.
-
-1. **Gate gaps** (`tradeoffs.md` §6), one PR each: noun counts in
-   anchoring; inflected forms against the morph table; verb/noun–preposition
-   valency; hedges (*ca.*, *rund*) as part of numbers; mood changes.
-2. **Model as chooser** (§27 item 1): pick among vetted candidates with
-   constrained output, Apple and Ollama.
-3. **Model hygiene** (§27 items 2–4): field order, few-shot examples,
-   Qwen's recommended sampling, Q8; then models picked for German (item 5).
-4. **Trim to target** (§26): a capped last-mile cut after the edits.
-5. **Cognate synonyms as swap targets** (§25).
-6. **A gold set** across more texts, so thresholds aren't tuned on two
-   articles; then add it to the benchmark.
-7. Later: a grammar checker that runs on device (§23); a script for the
+4. **Open gate gaps** (`tradeoffs.md` §6): verb/noun–preposition valency,
+   relation changes, inflected forms beyond re-inflected compounds, agreement
+   the parser can't see.
+5. **Model chooser** (`lab.py --choose`, built): measure it.
+6. **Model hygiene left** (§27 items 4–5): Q8 weights, models picked for
+   German.
+7. **A wider gold set:** 96 of its 110 pairs are from Deutsche Bahn and
+   Energiewende.
+8. Later: a grammar checker that runs on device (§23); a script for the
    cloud path; a comprehension model (`pipeline.understand_score()`); an
    adapter for Apple's model (§27 item 8).
 
+Each item that changes output is one PR, measured with `make benchmark`
+(record the run, read the changes, add the verdicts) and listed in
+`tradeoffs.md`.
+
 ## Open questions for the maintainer
 
-- Private or public repository on GitHub (named `vocab98-text-simplifier`).
+- Use the reader probability model (§41) as a coverage measure? It needs
+  unknown words marked by hand first.
+- Restore the §28–§32 write-ups to `design.md` from the private history?
 - Apply the bare-stem rule (`bare_stem_of`) to thesaurus swaps too? (§21)
