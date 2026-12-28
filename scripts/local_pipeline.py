@@ -62,18 +62,28 @@ def main() -> None:
     ap.add_argument("--ngram-min", type=float, default=-1.0)
     ap.add_argument("--review", action="store_true", help="run review.py on the result (slow)")
     # Shortcuts that can change the output (§23 benchmark): turn them off to compare.
-    ap.add_argument("--generator", choices=["ct2-fp32", "ct2-int8", "hf"], default="ct2-fp32",
+    ap.add_argument("--generator", default="ct2-fp32",
                     help="ct2-fp32 (default): CTranslate2 float32, batched; same output as hf, ~2x faster. "
                          "ct2-int8: 4x smaller and a little faster, but output depends on batch composition "
-                         "and more wrong sentences get through (§23). hf: the original PyTorch models")
+                         "and more wrong sentences get through (§23). hf: the original PyTorch models. "
+                         "ollama:<model>: an Ollama model as the paraphraser. Anything else exits with "
+                         "an error after parsing")
     ap.add_argument("--exhaustive", action="store_true",
                     help="run the expensive gates on every survivor and pick the best by the full score, "
                          "instead of stopping at the first that passes in (gain, fit) order")
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                     help="override a pipeline.Params setting for stage 1 (repeatable: KEY=VALUE)")
     args = ap.parse_args()
-    args.out.mkdir(parents=True, exist_ok=True)
     from lab import parse_set
+    if args.generator in ("ct2-fp32", "ct2-int8", "hf"):
+        gen_model = None
+    elif args.generator.startswith("ollama:") and args.generator[7:]:
+        gen_model = args.generator[7:]   # the part after the first colon
+    else:
+        ap.error("--generator must be 'ct2-fp32', 'ct2-int8', 'hf' or 'ollama:<model>'")
+    if parse_set(args.set).get("round_trip_ban") and args.generator not in ("ct2-fp32", "ct2-int8"):
+        ap.error("round_trip_ban needs a ct2 generator ('ct2-fp32' or 'ct2-int8')")
+    args.out.mkdir(parents=True, exist_ok=True)
     t_all = time.perf_counter()
 
     with timed("0 load: spaCy, packs, n-grams, dictionaries"):
@@ -88,11 +98,14 @@ def main() -> None:
             pivot = CT2Pivot(paths.DATA / "ct2", compute_type="int8")
         elif args.generator == "ct2-fp32":
             pivot = CT2Pivot(paths.DATA / "ct2-fp32", compute_type="float32")
-        else:
+        elif args.generator == "hf":
             from vocab98.roundtrip import Pivot
             hf = Pivot()
             pivot = type("HFPivot", (), {"paraphrase_batch": staticmethod(
                 lambda sents: [[c for c in hf.paraphrases(s) if c != s] for s in sents])})()
+        else:   # ollama:<model>, validated above
+            from vocab98.roundtrip import OllamaPivot
+            pivot = OllamaPivot(gen_model)
         from vocab98.apple import AppleTranslate
         checker, nli, apple = checks.Checker(), review.NLI(), AppleTranslate()
 
@@ -108,6 +121,7 @@ def main() -> None:
     with timed("1 statistics (whole stage)"):
         r1 = pipeline.run(res, checker, original, reader, pipeline.Params(**parse_set(args.set)))
     after1 = r1.paragraphs_after
+    (args.out / "stats.txt").write_text("\n\n".join(after1) + "\n", encoding="utf-8")
     m1 = r1.metrics
     print(f"stage 1: core {m1['coverage_before']:.3f} → {m1['coverage_after']:.3f}, "
           f"{sum(m1['edits'].values())} edits, {TIMES['1 statistics (whole stage)']:.0f}s", flush=True)
@@ -216,6 +230,11 @@ def main() -> None:
             else:
                 funnel["sentences unchanged"] += 1
     TIMES["2 round trip (whole stage)"] += time.perf_counter() - t2
+    if args.generator.startswith("ollama:"):
+        pivot.close()
+        gen_calls = pivot.calls
+    else:
+        gen_calls = None
     final = art.paragraphs()
     with timed("2 coverage check of the article"):
         d2 = art.doc()
@@ -242,6 +261,7 @@ def main() -> None:
                  "after_round_trip": round(d2.coverage_full(), 4)},
         "statistics_edits": m1["edits"], "round_trip_sentences": funnel["sentences changed"],
         "review_pass": f"{sum(r['ok'] for r in rev)}/{len(rev)}" if rev else "skipped", "funnel": dict(funnel),
+        **({"generator_calls": gen_calls} if gen_calls is not None else {}),
         "seconds": {k: round(v, 1) for k, v in sorted(TIMES.items())},
         "calls": dict(CALLS),
     }
