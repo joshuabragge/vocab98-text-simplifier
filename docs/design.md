@@ -1416,3 +1416,19 @@ get through, and the good ones add only 0.1 to 0.5 points per text, so nothing
 changes by default. Also tried on the labelled pairs: MiniCPM5 judging its own
 changes rejected 17 of 19 good ones (useless), and tighter n-gram thresholds
 lost about as many good changes as they caught wrong ones.
+
+**Translation models in the round trip (2026-12-27),** run
+`2026-12-27-192308-ff81dcf` (`model_bench.py run --mode roundtrip`,
+`local_pipeline.py --generator ollama:<model>`). Both translators gave the
+same candidates on a repeat and alone versus in a batch (two sentences).
+Core coverage after the round trip; labels by Claude, unreviewed.
+
+| Generator | Kafka | Deutsche Bahn | Time |
+|---|---|---|---|
+| opus-mt (default) | 87.77% | 84.08% | 2 min |
+| TranslateGemma 4B | 87.58% | 82.30% | 14–18 min |
+| Index-Translate 2B | 88.29% | 82.45% | 11–12 min |
+
+Neither is better overall; opus-mt stays. The same day, Gemma 4 E4B as a
+rewriter on top of the defaults did worse than MiniCPM5 (core_good 88.38% and
+84.39% against 89.00% and 84.76%; 17 wrong of 29).
