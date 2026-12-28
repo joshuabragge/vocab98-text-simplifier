@@ -2,6 +2,17 @@
 
 Dated log of what landed. Results and their evidence: `design.md`.
 
+## 2026-12-27
+
+Results recorded; no code or default changed on `main`.
+
+- Local models as rewriters on top of the defaults (§39): MiniCPM5 adds 0.7 to
+  1.2 points counting good changes only, Gemma 4 E4B less; about a third or
+  more of their changes are wrong.
+- TranslateGemma and Index-Translate in the round trip (§39): neither is better
+  than opus-mt overall, and both are several times slower.
+- No newer German–English Opus-MT found (§40).
+
 ## 2026-12-26
 
 Results recorded; no code or default changed on `main`.

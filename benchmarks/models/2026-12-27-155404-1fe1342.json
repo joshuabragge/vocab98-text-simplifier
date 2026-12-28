@@ -1,0 +1,709 @@
+{
+ "run": {
+  "id": "2026-12-27-155404-1fe1342",
+  "date": "2026-12-27T16:01:07",
+  "note": "held-out check test",
+  "git": {
+   "commit": "1fe1342",
+   "dirty": false
+  },
+  "input": "defaults",
+  "samples": 4,
+  "variants": [
+   {
+    "name": "base",
+    "samples": 4,
+    "candidates": "both",
+    "gates": "",
+    "entail": 0.5
+   },
+   {
+    "name": "strict8",
+    "samples": 4,
+    "candidates": "both",
+    "gates": "form",
+    "entail": 0.8
+   },
+   {
+    "name": "strict9",
+    "samples": 4,
+    "candidates": "both",
+    "gates": "form",
+    "entail": 0.9
+   },
+   {
+    "name": "replacements-strict8",
+    "samples": 4,
+    "candidates": "replacements",
+    "gates": "form",
+    "entail": 0.8
+   }
+  ]
+ },
+ "environment": {
+  "hardware": {
+   "machine": "arm64",
+   "cpu": "Apple M2 Pro",
+   "cores": "10",
+   "memory_gb": 16,
+   "model_name": "Mac mini",
+   "model_identifier": "Mac14,12"
+  },
+  "os": "Darwin 26.6.2",
+  "python": "3.12.6",
+  "packages": {
+   "spacy": "3.8.21",
+   "de-core-news-lg": "3.8.0",
+   "torch": "2.15.0",
+   "transformers": "5.27.1",
+   "ctranslate2": "4.9.3",
+   "sentence-transformers": "6.3.0",
+   "numpy": "2.5.5"
+  },
+  "languagetool": "languagetool 6.8",
+  "data": {
+   "frequency_pack": "5bad39dd5feea88e",
+   "morphology": "a2b2e7235b2e8459",
+   "ngram_model": "acb519ce9d05142e",
+   "general_zipf": "fef3fbe51b4cc4ab",
+   "texts": "fdb23ed0e1d4d8a3",
+   "paraphraser_fp32": "8f6496adfc930cbf"
+  }
+ },
+ "models": [
+  {
+   "slug": "ollama_hf.co_bartowski_MiniCPM5-15B-A2.5B-GGUF_Q4_K_M",
+   "spec": "ollama:hf.co/bartowski/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M",
+   "ollama": "hf.co/bartowski/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M    a5c452a4231d    9.8 GB    6 days ago    "
+  }
+ ],
+ "results": {
+  "ollama_hf.co_bartowski_MiniCPM5-15B-A2.5B-GGUF_Q4_K_M": {
+   "base": {
+    "wiki-berliner_mauer": {
+     "core": [
+      0.868,
+      0.8912
+     ],
+     "full": [
+      0.7195,
+      0.7532
+     ],
+     "changes": 16,
+     "funnel": {
+      "candidates": 350,
+      "5b grammar": 17,
+      "duplicate": 159,
+      "7 claims (NLI)": 19,
+      "sentences unchanged": 19,
+      "5c agreement": 22,
+      "passed": 35,
+      "sentences changed": 16,
+      "3 facts/roles": 28,
+      "5a German sanity": 13,
+      "4 no coverage gain": 31,
+      "6 n-gram fit": 12,
+      "1 degenerate": 6,
+      "2 placeholders": 2,
+      "3b meaning adverb lost": 6
+     },
+     "check_seconds": 197,
+     "propose_seconds": 533,
+     "empty_answers": 0,
+     "change_ids": [
+      "88dab7fc132ee5a6",
+      "fd43cc3c77635b5f",
+      "265b5b61cc3bc226",
+      "d7ac5cdb18e407ad",
+      "4609aa9a5eae78c4",
+      "1ad064b036865eb5",
+      "137236256b515f77",
+      "68831bf9ad1906e9",
+      "405133968e367eb1",
+      "7c06ded577b3d9af",
+      "0d1401fc79b32477",
+      "377f7f8f79790ef5",
+      "021428a5df4bcf46",
+      "4379d0154c90595a",
+      "5ba937ed1b7b2281",
+      "54cdfda31d417be4"
+     ],
+     "judged": {
+      "good": 5,
+      "borderline": 4,
+      "wrong": 7,
+      "unjudged": 0
+     },
+     "core_good": 0.8729
+    },
+    "wiki-energiewende_in_deutschland": {
+     "core": [
+      0.8052,
+      0.8239
+     ],
+     "full": [
+      0.6571,
+      0.6832
+     ],
+     "changes": 15,
+     "funnel": {
+      "candidates": 350,
+      "5b grammar": 40,
+      "7 claims (NLI)": 7,
+      "5a German sanity": 51,
+      "duplicate": 118,
+      "sentences unchanged": 20,
+      "passed": 28,
+      "sentences changed": 15,
+      "3 facts/roles": 10,
+      "5c agreement": 21,
+      "6 n-gram fit": 8,
+      "4 no coverage gain": 37,
+      "3b meaning adverb lost": 20,
+      "1 degenerate": 10
+     },
+     "check_seconds": 189,
+     "propose_seconds": 663,
+     "empty_answers": 0,
+     "change_ids": [
+      "10223574cf55535b",
+      "16f1b9167c128f96",
+      "156fa3bac4b66360",
+      "a992d1f7c70a27e9",
+      "4c134fd7ae873d6b",
+      "c048b092e0976d0a",
+      "55db55987458995e",
+      "c2638f45b16bd3df",
+      "50b2e736ee9f3136",
+      "e8d0ee0f50d14816",
+      "be7d46f7c5f92c5b",
+      "c9261057124f7b1d",
+      "43ece95a82ed11a0",
+      "bc54f3e47e413359",
+      "5113513d24bbca6a"
+     ],
+     "judged": {
+      "good": 1,
+      "borderline": 4,
+      "wrong": 10,
+      "unjudged": 0
+     },
+     "core_good": 0.8065
+    },
+    "wiki-westliche_honigbiene": {
+     "core": [
+      0.8614,
+      0.8919
+     ],
+     "full": [
+      0.675,
+      0.701
+     ],
+     "changes": 15,
+     "funnel": {
+      "candidates": 460,
+      "5b grammar": 14,
+      "7 claims (NLI)": 30,
+      "5a German sanity": 65,
+      "6 n-gram fit": 8,
+      "sentences unchanged": 31,
+      "duplicate": 216,
+      "1 degenerate": 17,
+      "passed": 27,
+      "sentences changed": 15,
+      "5c agreement": 27,
+      "4 no coverage gain": 44,
+      "3 facts/roles": 10,
+      "2 placeholders": 2
+     },
+     "check_seconds": 190,
+     "propose_seconds": 499,
+     "empty_answers": 0,
+     "change_ids": [
+      "b3dac746e0efac08",
+      "6e187c18b68cd435",
+      "03bb2261ad677d84",
+      "37fd8dbba680f861",
+      "4a2a336923e89689",
+      "2c7e895b8749ebfd",
+      "8955d354887fc5dc",
+      "5d470456d7da2f9f",
+      "bb342293a8c6a6c7",
+      "8901b59620a88777",
+      "e1bb686045cf2097",
+      "1eaee0e732f400ad",
+      "666dc2a36b7b3af6",
+      "f57342af8bdbf475",
+      "79f6fa33f873d3fa"
+     ],
+     "judged": {
+      "good": 1,
+      "borderline": 5,
+      "wrong": 9,
+      "unjudged": 0
+     },
+     "core_good": 0.8647
+    }
+   },
+   "strict8": {
+    "wiki-berliner_mauer": {
+     "core": [
+      0.868,
+      0.8861
+     ],
+     "full": [
+      0.7195,
+      0.7446
+     ],
+     "changes": 15,
+     "funnel": {
+      "candidates": 350,
+      "5b grammar": 17,
+      "duplicate": 159,
+      "7 claims (NLI)": 26,
+      "sentences unchanged": 20,
+      "5c agreement": 22,
+      "passed": 28,
+      "sentences changed": 15,
+      "3 facts/roles": 28,
+      "5a German sanity": 13,
+      "4 no coverage gain": 31,
+      "6 n-gram fit": 12,
+      "1 degenerate": 6,
+      "2 placeholders": 2,
+      "3b meaning adverb lost": 6
+     },
+     "check_seconds": 154,
+     "propose_seconds": 533,
+     "empty_answers": 0,
+     "change_ids": [
+      "88dab7fc132ee5a6",
+      "fd43cc3c77635b5f",
+      "265b5b61cc3bc226",
+      "e453a93ffed0716b",
+      "4609aa9a5eae78c4",
+      "1ad064b036865eb5",
+      "68831bf9ad1906e9",
+      "405133968e367eb1",
+      "7c06ded577b3d9af",
+      "0d1401fc79b32477",
+      "377f7f8f79790ef5",
+      "021428a5df4bcf46",
+      "4379d0154c90595a",
+      "5ba937ed1b7b2281",
+      "54cdfda31d417be4"
+     ],
+     "judged": {
+      "good": 5,
+      "borderline": 4,
+      "wrong": 6,
+      "unjudged": 0
+     },
+     "core_good": 0.8729
+    },
+    "wiki-energiewende_in_deutschland": {
+     "core": [
+      0.8052,
+      0.8201
+     ],
+     "full": [
+      0.6571,
+      0.6749
+     ],
+     "changes": 12,
+     "funnel": {
+      "candidates": 350,
+      "5b grammar": 40,
+      "7 claims (NLI)": 12,
+      "5a German sanity": 51,
+      "duplicate": 118,
+      "sentences unchanged": 23,
+      "3 facts/roles": 10,
+      "5c agreement": 21,
+      "6 n-gram fit": 6,
+      "4 no coverage gain": 37,
+      "passed": 22,
+      "sentences changed": 12,
+      "3b meaning adverb lost": 20,
+      "5d form": 3,
+      "1 degenerate": 10
+     },
+     "check_seconds": 146,
+     "propose_seconds": 663,
+     "empty_answers": 0,
+     "change_ids": [
+      "156fa3bac4b66360",
+      "a992d1f7c70a27e9",
+      "c048b092e0976d0a",
+      "55db55987458995e",
+      "c2638f45b16bd3df",
+      "50b2e736ee9f3136",
+      "e8d0ee0f50d14816",
+      "be7d46f7c5f92c5b",
+      "c077c5095d30a9cb",
+      "43ece95a82ed11a0",
+      "bc54f3e47e413359",
+      "5113513d24bbca6a"
+     ],
+     "judged": {
+      "good": 1,
+      "borderline": 3,
+      "wrong": 8,
+      "unjudged": 0
+     },
+     "core_good": 0.8065
+    },
+    "wiki-westliche_honigbiene": {
+     "core": [
+      0.8614,
+      0.8841
+     ],
+     "full": [
+      0.675,
+      0.6955
+     ],
+     "changes": 11,
+     "funnel": {
+      "candidates": 460,
+      "5b grammar": 14,
+      "7 claims (NLI)": 35,
+      "5a German sanity": 65,
+      "6 n-gram fit": 8,
+      "sentences unchanged": 35,
+      "duplicate": 216,
+      "1 degenerate": 17,
+      "passed": 18,
+      "sentences changed": 11,
+      "5c agreement": 27,
+      "4 no coverage gain": 44,
+      "3 facts/roles": 10,
+      "2 placeholders": 2,
+      "5d form": 4
+     },
+     "check_seconds": 142,
+     "propose_seconds": 499,
+     "empty_answers": 0,
+     "change_ids": [
+      "b3dac746e0efac08",
+      "03bb2261ad677d84",
+      "4a2a336923e89689",
+      "2c7e895b8749ebfd",
+      "8955d354887fc5dc",
+      "5d470456d7da2f9f",
+      "8901b59620a88777",
+      "e1bb686045cf2097",
+      "1eaee0e732f400ad",
+      "666dc2a36b7b3af6",
+      "f57342af8bdbf475"
+     ],
+     "judged": {
+      "good": 1,
+      "borderline": 4,
+      "wrong": 6,
+      "unjudged": 0
+     },
+     "core_good": 0.8647
+    }
+   },
+   "strict9": {
+    "wiki-berliner_mauer": {
+     "core": [
+      0.868,
+      0.8861
+     ],
+     "full": [
+      0.7195,
+      0.7446
+     ],
+     "changes": 15,
+     "funnel": {
+      "candidates": 350,
+      "5b grammar": 17,
+      "duplicate": 159,
+      "7 claims (NLI)": 27,
+      "sentences unchanged": 20,
+      "5c agreement": 22,
+      "passed": 27,
+      "sentences changed": 15,
+      "3 facts/roles": 28,
+      "5a German sanity": 13,
+      "4 no coverage gain": 31,
+      "6 n-gram fit": 12,
+      "1 degenerate": 6,
+      "2 placeholders": 2,
+      "3b meaning adverb lost": 6
+     },
+     "check_seconds": 147,
+     "propose_seconds": 533,
+     "empty_answers": 0,
+     "change_ids": [
+      "88dab7fc132ee5a6",
+      "fd43cc3c77635b5f",
+      "265b5b61cc3bc226",
+      "e453a93ffed0716b",
+      "4609aa9a5eae78c4",
+      "1ad064b036865eb5",
+      "68831bf9ad1906e9",
+      "405133968e367eb1",
+      "7c06ded577b3d9af",
+      "0d1401fc79b32477",
+      "377f7f8f79790ef5",
+      "021428a5df4bcf46",
+      "4379d0154c90595a",
+      "5ba937ed1b7b2281",
+      "54cdfda31d417be4"
+     ],
+     "judged": {
+      "good": 5,
+      "borderline": 4,
+      "wrong": 6,
+      "unjudged": 0
+     },
+     "core_good": 0.8729
+    },
+    "wiki-energiewende_in_deutschland": {
+     "core": [
+      0.8052,
+      0.8178
+     ],
+     "full": [
+      0.6571,
+      0.6704
+     ],
+     "changes": 9,
+     "funnel": {
+      "candidates": 350,
+      "5b grammar": 40,
+      "7 claims (NLI)": 16,
+      "5a German sanity": 51,
+      "duplicate": 118,
+      "sentences unchanged": 26,
+      "3 facts/roles": 10,
+      "5c agreement": 21,
+      "6 n-gram fit": 6,
+      "4 no coverage gain": 37,
+      "3b meaning adverb lost": 20,
+      "passed": 18,
+      "sentences changed": 9,
+      "5d form": 3,
+      "1 degenerate": 10
+     },
+     "check_seconds": 137,
+     "propose_seconds": 663,
+     "empty_answers": 0,
+     "change_ids": [
+      "a992d1f7c70a27e9",
+      "55db55987458995e",
+      "c2638f45b16bd3df",
+      "50b2e736ee9f3136",
+      "e8d0ee0f50d14816",
+      "c077c5095d30a9cb",
+      "43ece95a82ed11a0",
+      "bc54f3e47e413359",
+      "5113513d24bbca6a"
+     ],
+     "judged": {
+      "good": 1,
+      "borderline": 2,
+      "wrong": 6,
+      "unjudged": 0
+     },
+     "core_good": 0.8065
+    },
+    "wiki-westliche_honigbiene": {
+     "core": [
+      0.8614,
+      0.8831
+     ],
+     "full": [
+      0.675,
+      0.6898
+     ],
+     "changes": 9,
+     "funnel": {
+      "candidates": 460,
+      "5b grammar": 14,
+      "7 claims (NLI)": 39,
+      "5a German sanity": 65,
+      "6 n-gram fit": 8,
+      "sentences unchanged": 37,
+      "duplicate": 216,
+      "1 degenerate": 17,
+      "passed": 14,
+      "sentences changed": 9,
+      "5c agreement": 27,
+      "4 no coverage gain": 44,
+      "3 facts/roles": 10,
+      "2 placeholders": 2,
+      "5d form": 4
+     },
+     "check_seconds": 149,
+     "propose_seconds": 499,
+     "empty_answers": 0,
+     "change_ids": [
+      "b5a781999ddd89c4",
+      "5548e4c3583c53e8",
+      "4a2a336923e89689",
+      "8955d354887fc5dc",
+      "5d470456d7da2f9f",
+      "8901b59620a88777",
+      "e1bb686045cf2097",
+      "1eaee0e732f400ad",
+      "666dc2a36b7b3af6"
+     ],
+     "judged": {
+      "good": 1,
+      "borderline": 3,
+      "wrong": 5,
+      "unjudged": 0
+     },
+     "core_good": 0.8647
+    }
+   },
+   "replacements-strict8": {
+    "wiki-berliner_mauer": {
+     "core": [
+      0.868,
+      0.8827
+     ],
+     "full": [
+      0.7195,
+      0.7338
+     ],
+     "changes": 10,
+     "funnel": {
+      "candidates": 175,
+      "5b grammar": 16,
+      "7 claims (NLI)": 15,
+      "sentences unchanged": 25,
+      "5c agreement": 14,
+      "passed": 13,
+      "sentences changed": 10,
+      "3 facts/roles": 16,
+      "5a German sanity": 9,
+      "4 no coverage gain": 21,
+      "duplicate": 59,
+      "6 n-gram fit": 6,
+      "1 degenerate": 3,
+      "3b meaning adverb lost": 3
+     },
+     "check_seconds": 105,
+     "propose_seconds": 533,
+     "empty_answers": 0,
+     "change_ids": [
+      "e8aee8dd2bfda652",
+      "265b5b61cc3bc226",
+      "fe19707d92a720e2",
+      "267163200e720259",
+      "cb15a7df3cda6919",
+      "7c06ded577b3d9af",
+      "0d1401fc79b32477",
+      "4379d0154c90595a",
+      "e62f4e8d90b5b0c2",
+      "54cdfda31d417be4"
+     ],
+     "judged": {
+      "good": 2,
+      "borderline": 3,
+      "wrong": 5,
+      "unjudged": 0
+     },
+     "core_good": 0.8714
+    },
+    "wiki-energiewende_in_deutschland": {
+     "core": [
+      0.8052,
+      0.8106
+     ],
+     "full": [
+      0.6571,
+      0.6646
+     ],
+     "changes": 7,
+     "funnel": {
+      "candidates": 175,
+      "5b grammar": 29,
+      "7 claims (NLI)": 2,
+      "5a German sanity": 30,
+      "duplicate": 47,
+      "sentences unchanged": 28,
+      "5c agreement": 11,
+      "6 n-gram fit": 5,
+      "4 no coverage gain": 24,
+      "3b meaning adverb lost": 10,
+      "passed": 9,
+      "sentences changed": 7,
+      "1 degenerate": 4,
+      "3 facts/roles": 4
+     },
+     "check_seconds": 81,
+     "propose_seconds": 663,
+     "empty_answers": 0,
+     "change_ids": [
+      "55db55987458995e",
+      "c33a6de1b88fba02",
+      "6c2c4efbba77c574",
+      "be7d46f7c5f92c5b",
+      "bb11acac8314b598",
+      "bc54f3e47e413359",
+      "c2bbc76a852247da"
+     ],
+     "judged": {
+      "good": 1,
+      "borderline": 2,
+      "wrong": 4,
+      "unjudged": 0
+     },
+     "core_good": 0.8065
+    },
+    "wiki-westliche_honigbiene": {
+     "core": [
+      0.8614,
+      0.8787
+     ],
+     "full": [
+      0.675,
+      0.689
+     ],
+     "changes": 8,
+     "funnel": {
+      "candidates": 230,
+      "7 claims (NLI)": 20,
+      "5a German sanity": 40,
+      "6 n-gram fit": 2,
+      "sentences unchanged": 38,
+      "1 degenerate": 10,
+      "5b grammar": 13,
+      "5c agreement": 19,
+      "duplicate": 77,
+      "passed": 10,
+      "sentences changed": 8,
+      "4 no coverage gain": 30,
+      "3 facts/roles": 6,
+      "5d form": 3
+     },
+     "check_seconds": 97,
+     "propose_seconds": 499,
+     "empty_answers": 0,
+     "change_ids": [
+      "5548e4c3583c53e8",
+      "4b09f2b3ad5fbd22",
+      "2c7e895b8749ebfd",
+      "5d470456d7da2f9f",
+      "8901b59620a88777",
+      "1eaee0e732f400ad",
+      "666dc2a36b7b3af6",
+      "f57342af8bdbf475"
+     ],
+     "judged": {
+      "good": 1,
+      "borderline": 3,
+      "wrong": 4,
+      "unjudged": 0
+     },
+     "core_good": 0.8647
+    }
+   }
+  }
+ }
+}

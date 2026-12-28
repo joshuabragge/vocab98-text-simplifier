@@ -1351,3 +1351,111 @@ place of the dictionary check, and **none beat it**. Reported by an earlier
 cloud session; no numbers, run files or scripts were found on the maintainer's
 Mac or in this repository, so it has not been verified. Measure again before
 relying on it.
+
+## 39. A repeatable benchmark for local models (2026-12-27)
+
+The code this section names (`scripts/model_bench.py`, the Ollama round-trip
+generator, `extra_checks.py`) is on branch `experiment/translator-round-trip`
+only; `main` has the run files, the verdicts and these results.
+
+**Why.** Each model trial so far was run by hand, with different inputs.
+`scripts/model_bench.py` runs any Ollama model (or Apple's) the same way, on
+top of the default pipeline's output (`--input original` for the raw text).
+
+```
+.venv/bin/python scripts/model_bench.py run --model ollama:<name> [--texts ...]   # LanguageTool on :8081
+.venv/bin/python scripts/model_bench.py judge <run>                  # lists changes not judged before
+.venv/bin/python scripts/model_bench.py judge <run> --import <file> --by "<who>"
+.venv/bin/python scripts/model_bench.py report                       # docs/models.md
+```
+
+Proposals are collected with only the model loaded; the model is then
+unloaded and every variant (samples, sentence or replacements, extra checks)
+is checked from the same proposals. `benchmarks/models/*.json` holds numbers
+and ids only; verdicts are kept by id in `benchmarks/model-judgements.json`,
+so a change is read once. The number to compare is **core_good**: coverage
+with only the changes read as good.
+
+**Not covered yet:** the chooser mode (§30, `lab.py --choose`) and a
+one-word proposal mode for Ollama models. The `form` check
+(`extra_checks.py`) was written from MiniCPM5's errors; it flagged none of
+the 110 gold pairs' wrong changes, so treat its score on that model as
+optimistic. The `sense` check caught 10 of the 18 wrong gold changes the
+current gates miss and rejected 16 good ones: not usable as a gate.
+
+On this 16 GB Mac a 10 GB model leaves single-digit free memory even without
+the checking models.
+
+**First comparison (2026-12-27),** MiniCPM5 15B on top of the defaults, run
+`2026-12-27-144449-27e2a7f`, labels by Claude, unreviewed. core_good /
+wrong changes, out of all changes:
+
+| Variant | Kafka (defaults 87.77%) | Deutsche Bahn (defaults 84.08%) |
+|---|---|---|
+| base | 89.00%, 5 of 15 | 84.76%, 7 of 16 |
+| form check | 89.00%, 3 of 13 | 84.76%, 7 of 16 |
+| replacements only | 88.39%, 4 of 10 | 84.73%, 2 of 9 |
+| first answer only | 88.75%, 3 of 10 | 84.50%, 4 of 9 |
+| form + sense | 88.75%, 2 of 8 | 84.47%, 2 of 7 |
+
+core_good assumes a checker that keeps exactly the good changes. The model
+adds 0.7 to 1.2 points that way; with today's checks about a third of what it
+changes is wrong, so nothing changes by default.
+
+**Stricter checks, tested on unseen text (2026-12-27),** run
+`2026-12-27-155404-1fe1342`: Berliner Mauer, Energiewende, Honigbiene, which
+MiniCPM5 had not been run on. The two strict variants were fixed beforehand
+from the Kafka and Deutsche Bahn verdicts (form check plus a higher meaning
+threshold). Labels by Claude, unreviewed, read without knowing the variant.
+
+| Variant (three texts) | good | borderline | wrong |
+|---|---|---|---|
+| base (`entail` 0.5) | 7 | 13 | 26 |
+| form, `entail` 0.8 | 7 | 11 | 20 |
+| form, `entail` 0.9 | 7 | 9 | 17 |
+| replacements only, form, 0.8 | 4 | 8 | 13 |
+
+No good change was lost by the stricter threshold. Still more wrong than good
+get through, and the good ones add only 0.1 to 0.5 points per text, so nothing
+changes by default. Also tried on the labelled pairs: MiniCPM5 judging its own
+changes rejected 17 of 19 good ones (useless), and tighter n-gram thresholds
+lost about as many good changes as they caught wrong ones.
+
+**Translation models in the round trip (2026-12-27),** run
+`2026-12-27-192308-ff81dcf` (`model_bench.py run --mode roundtrip`,
+`local_pipeline.py --generator ollama:<model>`). Both translators gave the
+same candidates on a repeat and alone versus in a batch (two sentences).
+Core coverage after the round trip; labels by Claude, unreviewed.
+
+| Generator | Kafka | Deutsche Bahn | Time |
+|---|---|---|---|
+| opus-mt (default) | 87.77% | 84.08% | 2 min |
+| TranslateGemma 4B | 87.58% | 82.30% | 14–18 min |
+| Index-Translate 2B | 88.29% | 82.45% | 11–12 min |
+
+Counting only the changes read as good (from 87.31% and 81.56% after the
+statistics stage):
+
+| Generator | Kafka | Deutsche Bahn | good / borderline / wrong |
+|---|---|---|---|
+| opus-mt (default) | 87.31% | 83.56% | 10 / 4 / 2 |
+| TranslateGemma 4B | 87.58% | 81.94% | 3 / 1 / 1 |
+| Index-Translate 2B | 87.47% | 82.37% | 6 / 4 / 3 |
+
+Neither is better overall; opus-mt stays. The same day, Gemma 4 E4B as a
+rewriter on top of the defaults did worse than MiniCPM5 (core_good 88.38% and
+84.39% against 89.00% and 84.76%; 17 wrong of 29).
+
+## 40. Is there a newer Opus-MT for German and English? (2026-12-27)
+
+A look at the Hugging Face model pages, no benchmark. The weights in use
+(`Helsinki-NLP/opus-mt-de-en`, `opus-mt-en-de`) date from February 2020.
+
+| Model | Released | Compared with the one in use |
+|---|---|---|
+| `opus-mt_tiny_deu-eng`, `opus-mt_tiny_eng-deu` | March 2026 | smaller, distilled; about 3 points lower on a standard translation test (as published) |
+| `opus-mt-tc-bible-big-deu_eng_fra_por_spa-mul` | May 2024 | over a thousand target languages; a poor fit for one pair |
+
+No direct successor was found. The model list loaded was cut off, so a newer
+German–English release may have been missed. Opus-MT stays; the tiny models
+would matter only where speed or size does (a phone).
