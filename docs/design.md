@@ -1459,3 +1459,63 @@ A look at the Hugging Face model pages, no benchmark. The weights in use
 No direct successor was found. The model list loaded was cut off, so a newer
 German–English release may have been missed. Opus-MT stays; the tiny models
 would matter only where speed or size does (a phone).
+
+## 41. The plan's untested ideas, benchmarked (2026-12-27)
+
+Plan: `docs/plans/statistics-leapfrog.md` (PR #1). Code on branch
+`experiment/plan-ideas` only; every new behaviour is a switch that is off,
+and no default changed. Six lab texts, the maintainer's reader (level 3+),
+the statistics stage. Harness: `scripts/idea_bench.py`; verdicts by change id
+in `benchmarks/idea-judgements.json`. Labels are Claude's, unreviewed.
+
+Left out: WP0, the stem fix, deletion guards, WP10 (measured, §33–34);
+hypernyms, gloss embeddings, frequency swaps, cognates, sentence trimming,
+single-text pre-teaching (§9–31, §36); and the stricter meaning check (§39),
+kept for later.
+
+### Pre-teaching by use in other texts (WP8)
+
+`scripts/preteach_heldout.py`: choose the words from the *other five* texts.
+Points of core coverage, mean of six texts (counts from run
+`2026-12-26-014700-33b8229`):
+
+| Words | the text's own list | other texts, by tokens | other texts, by number of texts |
+|---|---|---|---|
+| 5 | 1.71 | 0.14 | 0.18 |
+| 10 | 2.52 | 0.23 | 0.21 |
+| 25 | 4.58 | 0.26 | 0.33 |
+
+Between unrelated texts a shared list is worth about a tenth of the text's
+own. §13's shared list (1.1–3.5 points) was chosen with the target text in
+the pool. A pool from one topic or series is untested.
+
+Edit order by expected use was not run: edits don't compete. The 15% cap on
+changed words never binds (at most 2.1%, plan §2.1), so order matters only
+for a text near the target.
+
+### Reader probability model (WP6)
+
+`scripts/reader_model.py`: logistic regression on frequency, length, cognate,
+suffix, word family and compound head, five-fold over 9,214 saved lemmas
+(3,705 known at level 3+).
+
+| Held-out AUC | |
+|---|---|
+| model | 0.708 |
+| frequency alone | 0.635 |
+| current counting rules (yes/no) | 0.626 |
+
+It is well calibrated (predicted and observed within 0.09) but rarely sure:
+420 words reach P ≥ 0.8 (83% of them known), 9 reach 0.9. Expected coverage
+on the six texts reads 1.2 to 7.7 points above core coverage, mostly from
+many unknown words at P 0.2–0.6. **That is a different count, not a gain:**
+no text changes. The fit and the test use only words the reader has saved;
+the texts' unknown words are largely never saved, where nothing here says the
+probabilities hold. Using it as the metric is the maintainer's decision
+(plan §7), and it needs unseen words marked by hand first.
+
+### Mined multi-word patterns (WP7, second half)
+
+`scripts/lvc_ceiling.py`: light-verb constructions (*in Betrieb nehmen*) in
+the six texts. 18 attested, 5 unknown tokens inside them: **0.11 points at
+most**, before finding any replacement. Not built.
