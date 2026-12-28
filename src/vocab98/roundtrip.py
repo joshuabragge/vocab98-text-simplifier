@@ -9,6 +9,8 @@ common phrasing, which is what a simplifier wants.
   share a batch, and more wrong paraphrases got through (§23).
 - Pivot: the original PyTorch models, one sentence at a time
   (local_pipeline.py --generator hf).
+- OllamaPivot: the same round trip through a translation model served by
+  Ollama (an instruction model, not a dedicated MT model).
 
 Conversion (scripts/setup_data.sh does it; add --quantization int8 for data/ct2):
 
@@ -62,6 +64,70 @@ class CT2Pivot:
             k += len(es)
             out.append([c for c in dict.fromkeys(cands) if c != s])
         return out
+
+
+class OllamaPivot:
+    """The round trip through a translation model served by Ollama."""
+
+    def __init__(self, model: str):
+        self.model = model
+        self.calls = 0
+
+    def _translate(self, text: str, src: str, src_code: str, tgt: str, tgt_code: str,
+                   temperature: float, seed: int) -> str:
+        import requests
+
+        if "translategemma" in self.model:
+            prompt = (
+                f"You are a professional {src} ({src_code}) to {tgt} ({tgt_code}) translator. "
+                f"Your goal is to accurately convey the meaning and nuances of the original {src} text while "
+                f"adhering to {tgt} grammar, vocabulary, and cultural sensitivities.\n"
+                f"Produce only the {tgt} translation, without any additional explanations or commentary. "
+                f"Please translate the following {src} text into {tgt}:\n\n\n{text}")
+        else:
+            prompt = f"Translate the following {src} text into {tgt}. Output only the translation.\n\n{text}"
+
+        res = requests.post(
+            "http://localhost:11434/api/chat",
+            json={
+                "model": self.model,
+                "stream": False,
+                "think": False,
+                "messages": [{"role": "user", "content": prompt}],
+                "options": {"temperature": temperature, "seed": seed, "num_predict": 512},
+            },
+            timeout=600,
+        )
+        res.raise_for_status()
+        self.calls += 1
+        return " ".join(res.json()["message"]["content"].split())
+
+    def _nbest(self, text: str, direction: str, n: int) -> list[str]:
+        src, tgt = ("German", "English") if direction == "de-en" else ("English", "German")
+        src_code, tgt_code = ("de", "en") if direction == "de-en" else ("en", "de")
+        out = [self._translate(text, src, src_code, tgt, tgt_code, 0.0, 1)]
+        for seed in range(2, n + 1):
+            out.append(self._translate(text, src, src_code, tgt, tgt_code, 0.8, seed))
+        seen, results = set(), []
+        for t in out:
+            if t and t not in seen:
+                seen.add(t)
+                results.append(t)
+        return results
+
+    def paraphrase_batch(self, sentences: list[str], n_en: int = 3, n_de: int = 4) -> list[list[str]]:
+        out = []
+        for s in sentences:
+            cands = []
+            for en in self._nbest(s, "de-en", n_en):
+                cands.extend(self._nbest(en, "en-de", n_de))
+            out.append([c for c in dict.fromkeys(cands) if c != s])
+        return out
+
+    def close(self):
+        import requests
+
+        requests.post("http://localhost:11434/api/generate", json={"model": self.model, "keep_alive": 0}, timeout=60)
 
 
 class Pivot:
