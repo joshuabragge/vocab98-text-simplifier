@@ -1,0 +1,338 @@
+{
+ "run": {
+  "id": "2026-12-27-192308-ff81dcf",
+  "date": "2026-12-27T19:23:08",
+  "note": "translator round trip",
+  "git": {
+   "commit": "ff81dcf",
+   "dirty": false
+  },
+  "mode": "roundtrip",
+  "input": "statistics",
+  "samples": null,
+  "variants": [
+   {
+    "name": "roundtrip"
+   }
+  ]
+ },
+ "environment": {
+  "hardware": {
+   "machine": "arm64",
+   "cpu": "Apple M2 Pro",
+   "cores": "10",
+   "memory_gb": 16,
+   "model_name": "Mac mini",
+   "model_identifier": "Mac14,12"
+  },
+  "os": "Darwin 26.6.2",
+  "python": "3.12.6",
+  "packages": {
+   "spacy": "3.8.21",
+   "de-core-news-lg": "3.8.0",
+   "torch": "2.15.0",
+   "transformers": "5.27.1",
+   "ctranslate2": "4.9.3",
+   "sentence-transformers": "6.3.0",
+   "numpy": "2.5.5"
+  },
+  "languagetool": "languagetool 6.8",
+  "data": {
+   "frequency_pack": "5bad39dd5feea88e",
+   "morphology": "a2b2e7235b2e8459",
+   "ngram_model": "acb519ce9d05142e",
+   "general_zipf": "fef3fbe51b4cc4ab",
+   "texts": "fdb23ed0e1d4d8a3",
+   "paraphraser_fp32": "8f6496adfc930cbf"
+  }
+ },
+ "models": [
+  {
+   "slug": "default",
+   "spec": "default",
+   "ollama": ""
+  },
+  {
+   "slug": "ollama_translategemma_4b",
+   "spec": "ollama:translategemma:4b",
+   "ollama": "translategemma:4b                                 c49d986b0764    3.3 GB    2 hours ago    "
+  },
+  {
+   "slug": "ollama_hf.co_IndexTeam_Index-Translate-2B-GGUF_Q4_K_M",
+   "spec": "ollama:hf.co/IndexTeam/Index-Translate-2B-GGUF:Q4_K_M",
+   "ollama": "hf.co/IndexTeam/Index-Translate-2B-GGUF:Q4_K_M    3ae1d282b20a    1.7 GB    3 hours ago    "
+  }
+ ],
+ "results": {
+  "default": {
+   "roundtrip": {
+    "fiction-kafka": {
+     "core": [
+      0.8731,
+      0.8777
+     ],
+     "full": [
+      0.8066,
+      0.8118
+     ],
+     "changes": 3,
+     "funnel": {
+      "candidates": 640,
+      "1 degenerate": 8,
+      "4 unanchored noun": 80,
+      "9 skipped (a better one passed)": 12,
+      "sentences unchanged": 63,
+      "3 no coverage gain": 395,
+      "5a German sanity": 32,
+      "8 claims (NLI)": 8,
+      "2b meaning adverb lost": 46,
+      "7 grammar": 6,
+      "sentences changed": 3,
+      "2 facts/roles": 44,
+      "6 n-gram fit": 6
+     },
+     "check_seconds": 138,
+     "propose_seconds": 0,
+     "empty_answers": 0,
+     "change_ids": [
+      "1a281f30d2c93736",
+      "e2b268860ba63cf4",
+      "2ac8162c06da4802"
+     ],
+     "judged": {
+      "good": 0,
+      "borderline": 2,
+      "wrong": 1,
+      "unjudged": 0
+     },
+     "core_good": 0.8731
+    },
+    "wiki-deutsche_bahn": {
+     "core": [
+      0.8162,
+      0.8408
+     ],
+     "full": [
+      0.642,
+      0.6622
+     ],
+     "changes": 13,
+     "funnel": {
+      "candidates": 907,
+      "1 degenerate": 4,
+      "3 no coverage gain": 633,
+      "2 facts/roles": 103,
+      "9 skipped (a better one passed)": 15,
+      "sentences unchanged": 90,
+      "5a German sanity": 40,
+      "4 unanchored noun": 56,
+      "8 claims (NLI)": 8,
+      "sentences changed": 13,
+      "2b meaning adverb lost": 10,
+      "5b agreement": 12,
+      "6 n-gram fit": 11,
+      "7 grammar": 2
+     },
+     "check_seconds": 128,
+     "propose_seconds": 0,
+     "empty_answers": 0,
+     "change_ids": [
+      "eb4a5b685001b75d",
+      "042af98d338a2b21",
+      "638911e4d39ef91d",
+      "aae44274890e06f4",
+      "b6b1f68dc6a79d4b",
+      "4999267f14e76674",
+      "e8de6028b3eefbfa",
+      "cb39cc13e695df4e",
+      "1e31c07771434012",
+      "97746a0f9d281c77",
+      "bd14a3dece842ee5",
+      "914865c9e3016da0",
+      "48dd6e4071838e36"
+     ],
+     "judged": {
+      "good": 10,
+      "borderline": 2,
+      "wrong": 1,
+      "unjudged": 0
+     },
+     "core_good": 0.8356
+    }
+   }
+  },
+  "ollama_translategemma_4b": {
+   "roundtrip": {
+    "fiction-kafka": {
+     "core": [
+      0.8731,
+      0.8758
+     ],
+     "full": [
+      0.8066,
+      0.8092
+     ],
+     "changes": 1,
+     "funnel": {
+      "candidates": 445,
+      "1 degenerate": 6,
+      "3 no coverage gain": 287,
+      "9 skipped (a better one passed)": 0,
+      "sentences unchanged": 67,
+      "4 unanchored noun": 50,
+      "5a German sanity": 6,
+      "5b agreement": 7,
+      "sentences changed": 1,
+      "2b meaning adverb lost": 18,
+      "2 facts/roles": 66,
+      "8 claims (NLI)": 4
+     },
+     "check_seconds": 869,
+     "propose_seconds": 0,
+     "empty_answers": 0,
+     "change_ids": [
+      "aeeeae742dae3e6c"
+     ],
+     "judged": {
+      "good": 1,
+      "borderline": 0,
+      "wrong": 0,
+      "unjudged": 0
+     },
+     "core_good": 0.8758
+    },
+    "wiki-deutsche_bahn": {
+     "core": [
+      0.8162,
+      0.823
+     ],
+     "full": [
+      0.642,
+      0.6477
+     ],
+     "changes": 4,
+     "funnel": {
+      "candidates": 430,
+      "1 degenerate": 2,
+      "3 no coverage gain": 324,
+      "9 skipped (a better one passed)": 4,
+      "sentences unchanged": 100,
+      "4 unanchored noun": 54,
+      "2b meaning adverb lost": 12,
+      "2 facts/roles": 18,
+      "sentences changed": 4,
+      "5b agreement": 2,
+      "8 claims (NLI)": 6,
+      "6 n-gram fit": 4
+     },
+     "check_seconds": 1069,
+     "propose_seconds": 0,
+     "empty_answers": 0,
+     "change_ids": [
+      "efab64228a5fcc37",
+      "1a52cb1cefb5af2e",
+      "cf8069a741953db8",
+      "f04bc84de813b2de"
+     ],
+     "judged": {
+      "good": 2,
+      "borderline": 1,
+      "wrong": 1,
+      "unjudged": 0
+     },
+     "core_good": 0.8194
+    }
+   }
+  },
+  "ollama_hf.co_IndexTeam_Index-Translate-2B-GGUF_Q4_K_M": {
+   "roundtrip": {
+    "fiction-kafka": {
+     "core": [
+      0.8731,
+      0.8829
+     ],
+     "full": [
+      0.8066,
+      0.814
+     ],
+     "changes": 5,
+     "funnel": {
+      "candidates": 600,
+      "1 degenerate": 0,
+      "2 facts/roles": 74,
+      "3 no coverage gain": 353,
+      "4 unanchored noun": 50,
+      "9 skipped (a better one passed)": 8,
+      "sentences unchanged": 62,
+      "2b meaning adverb lost": 67,
+      "5a German sanity": 24,
+      "8 claims (NLI)": 19,
+      "sentences changed": 5
+     },
+     "check_seconds": 633,
+     "propose_seconds": 0,
+     "empty_answers": 0,
+     "change_ids": [
+      "1efa689fb53846c3",
+      "d9d49b36a9a3354d",
+      "038dcb312a1e7a53",
+      "1ffcd5c64e01c2d5",
+      "9554e5804735b636"
+     ],
+     "judged": {
+      "good": 1,
+      "borderline": 1,
+      "wrong": 3,
+      "unjudged": 0
+     },
+     "core_good": 0.8747
+    },
+    "wiki-deutsche_bahn": {
+     "core": [
+      0.8162,
+      0.8245
+     ],
+     "full": [
+      0.642,
+      0.654
+     ],
+     "changes": 8,
+     "funnel": {
+      "candidates": 731,
+      "1 degenerate": 0,
+      "3 no coverage gain": 494,
+      "4 unanchored noun": 76,
+      "9 skipped (a better one passed)": 12,
+      "sentences changed": 8,
+      "sentences unchanged": 96,
+      "2 facts/roles": 126,
+      "5b agreement": 1,
+      "8 claims (NLI)": 8,
+      "6 n-gram fit": 2,
+      "5a German sanity": 4
+     },
+     "check_seconds": 701,
+     "propose_seconds": 0,
+     "empty_answers": 0,
+     "change_ids": [
+      "59214d67b12dffd2",
+      "cbed13c7202c00c3",
+      "b54a73c1a422caea",
+      "897e68315ec91f4d",
+      "e0dd8fd998326b3c",
+      "b0d753c5421d1215",
+      "05626ffddf268092",
+      "af38f9b3f3d7391b"
+     ],
+     "judged": {
+      "good": 5,
+      "borderline": 3,
+      "wrong": 0,
+      "unjudged": 0
+     },
+     "core_good": 0.8237
+    }
+   }
+  }
+ }
+}

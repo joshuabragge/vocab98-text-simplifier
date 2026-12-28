@@ -20,12 +20,20 @@ choice, its switch and its measured cost: `tradeoffs.md`.
 - **Model paths:** Apple's 3B and Qwen3 8B both added little under the gates
   and made many German errors (§19–21, §24). Only a cloud model (Haiku) got
   near 98% (§17–18).
+- **Local models, 2026-12-27 (§39, §40):** MiniCPM5 and Gemma 4 as rewriters
+  and two translators in the round trip changed no default. A stricter meaning
+  threshold plus a form check removed wrong rewrites without losing good ones
+  on unseen text; not yet tried on the round trip. Harness on
+  `experiment/translator-round-trip`.
 - **Tried and not adopted:** banning hard words in the round trip (§35, code
   on `experiment/round-trip-ban`); Lumo as the meaning check (§37); cheaper
   meaning signals (§38, unverified). Pre-teaching buys little on full texts
   (§36).
 
 ## Next
+
+The maintainer wants the untested plan ideas benchmarked before a stricter
+meaning check.
 
 0. **Statistics:** deletions still hold wrong edits; a sense signal for the
    dictionary check only if it beats the current one on §33's labels.
